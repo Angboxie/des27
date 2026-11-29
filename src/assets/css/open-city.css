@@ -1250,3 +1250,37 @@
 @media (max-width: 40em) {
   .oc-card .oc-step > .oc-step__title { margin-left: 0; }
 }
+
+
+/* ---------- Switching how someone takes part ---------- */
+
+/* dashboard: the small "Taking part" picker under each participant's entry */
+.oc-pathpick {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 0.45rem;
+}
+
+.oc-pathpick > span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5f5f6b;
+}
+
+.oc-pathpick select {
+  max-width: 12rem;
+  padding: 0.3rem 0.45rem;
+  font: inherit;
+  font-size: 0.85rem;
+  border: 1.5px solid #c9d1f5;
+  border-radius: 0.4rem;
+  background: var(--des-white);
+}
+
+/* entrant: the "How you're taking part" box on the team / entry step */
+.oc-switch p {
+  margin-bottom: 0.8rem;
+}

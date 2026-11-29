@@ -19,6 +19,48 @@
     looking: ["Looking for teammates", "Register and pay now, find a team on the DES Discord, join it later."],
   };
 
+  // wording for the "switch to" buttons, and the message once it's done
+  const SWITCH = {
+    solo: ["Enter individually", "You're now entering individually."],
+    team: ["Enter as a team", "Switched. If you're the team leader, register your team below; otherwise wait for your leader's invitation."],
+    looking: ["Look for teammates", "Switched to looking for teammates. Find a team on the DES Discord, then join it here."],
+  };
+
+  // how someone is taking part right now (being in a real team counts as "team")
+  const currentPath = () => (me.team && !me.team.solo ? "team" : me.participant && me.participant.path);
+
+  // What switching to `path` will do, for the confirmation. Null when the
+  // switch isn't allowed (an approved team, which only DES can change).
+  function switchWarning(path) {
+    const team = me.team;
+    const label = SWITCH[path][0].toLowerCase();
+    if (team && team.solo && path !== "solo") {
+      return team.submission && team.submission.link
+        ? `Switch to "${label}"? Your individual entry and its submission will be withdrawn. Your payment is kept.`
+        : `Switch to "${label}"? Your individual entry will be cancelled. Your payment is kept.`;
+    }
+    if (team && !team.solo && path !== "team") {
+      if (team.status === "approved") return null;
+      if (team.is_leader) {
+        const others = team.members.filter((m) => !m.me).map((m) => m.name);
+        return others.length
+          ? `Switch to "${label}"? Team "${team.name}" will be cancelled and ${others.join(" and ")} released (they'll get an email). Your payment is kept.`
+          : `Switch to "${label}"? Team "${team.name}" will be cancelled. Your payment is kept.`;
+      }
+      return `Switch to "${label}"? You'll leave team "${team.name}" and your team leader will be told. Your payment is kept.`;
+    }
+    return `Switch to "${label}"?`;
+  }
+
+  // Ask, then switch. Returns false if nothing was done.
+  function confirmSwitch(path, scope) {
+    if (switchWarning(path) === null) {
+      window.OC.alertIn(scope, `Your team is already approved, so only DES can move you out of it. Email DES at ${config.contact}.`);
+      return false;
+    }
+    return window.confirm(switchWarning(path));
+  }
+
   /* ---------- What to do next ---------- */
 
   function nextStep() {
@@ -35,7 +77,7 @@
       case "approved":
         return [team.solo ? "Your entry is confirmed" : "Your team is confirmed", "Key dates, your submission and the Discord link are below.", "#dashboard", "ok"];
       case "draft":
-        return ["Invite a teammate", "A team needs two or three people. Invite someone, or switch to entering individually in your registration.", "#team"];
+        return ["Invite a teammate", "A team needs two or three people. Invite someone below, or switch to entering individually.", "#team"];
       case "pending_payment":
         return ["Waiting on payment", "Still without a paid entry: " + waitingOn((m) => !m.paid) + ".", "#team"];
       case "pending_confirmation":
@@ -85,7 +127,7 @@
             <div><dt>University / institution</dt><dd>${esc(p.institution)}</dd></div>
             <div><dt>Category</dt><dd>${esc(categoryLabel(p.category))}</dd></div>
             <div><dt>Discord</dt><dd>${esc(p.discord)}</dd></div>
-            <div><dt>Taking part</dt><dd>${esc(PATHS[p.path][0])}</dd></div>
+            <div><dt>Taking part</dt><dd>${esc(PATHS[currentPath()][0])}</dd></div>
           </dl>
           <button class="oc-btn oc-btn--line" type="button" data-action="edit">Edit my details</button>
         </section>`;
@@ -125,11 +167,12 @@
           <label class="oc-field"><span>How did you hear about OPEN CITY? <em>(optional)</em></span><input name="heard_from" maxlength="300" value="${esc(v.heard_from)}"></label>
         </div>
 
-        <fieldset class="oc-choice" ${inTeam ? "disabled" : ""}>
+        <fieldset class="oc-choice">
           <legend>How are you taking part?</legend>
           ${Object.entries(PATHS).map(([id, [label, help]]) => `
             <label><input type="radio" name="path" value="${id}" required${(inTeam ? "team" : v.path) === id ? " checked" : ""}>
               <span><strong>${esc(label)}</strong><small>${esc(help)}</small></span></label>`).join("")}
+          ${p ? `<small class="oc-hint">You can change this later. Switching away from a team or an individual entry asks you to confirm first.</small>` : ""}
         </fieldset>
 
         ${p ? "" : `
@@ -365,7 +408,28 @@
         <div class="oc-card__head"><h2>${team && team.solo ? "My entry" : "My team"}</h2>${team ? statusPill(team.status) : ""}</div>
         ${invitations}
         ${body}
+        ${switchBox()}
       </section>`;
+  }
+
+  // "How you're taking part": the current way, and buttons to switch to the others.
+  // Not shown before registering, while team changes are closed, or in an
+  // approved team (only DES can change that; the team card says so).
+  function switchBox() {
+    const p = me.participant;
+    const team = me.team;
+    if (!p || !me.settings.team_changes_open) return "";
+    if (team && !team.solo && team.status === "approved") return "";
+    const current = currentPath();
+    return `
+      <div class="oc-sub oc-switch">
+        <h3>How you're taking part</h3>
+        <p>Right now: <strong>${esc(PATHS[current][0])}</strong>. Changed your mind? Switch here; you'll see what happens before anything changes.</p>
+        <div class="oc-actions">
+          ${Object.keys(SWITCH).filter((id) => id !== current).map((id) => `<button class="oc-btn oc-btn--line" type="button" data-action="switch-path" data-path="${id}">${esc(SWITCH[id][0])}</button>`).join("")}
+        </div>
+        <div class="oc-alert" data-alert hidden></div>
+      </div>`;
   }
 
   // Shown once the entry is confirmed: everything in one place
@@ -533,13 +597,17 @@
       data.rules_accepted = form.rules_accepted ? form.rules_accepted.checked : true;
       // locked fields aren't sent by the browser; the database keeps the team's values
       if (!data.category && me.participant) data.category = me.participant.category;
-      if (!data.path && me.participant) data.path = me.participant.path;
+      if (!data.path && me.participant) data.path = currentPath();
       const first = !me.participant;
+      // a changed "How are you taking part?" is a switch: say what it does, then make it first
+      const switching = !first && data.path !== currentPath();
+      if (switching && !confirmSwitch(data.path, form)) return;
       act(form, async () => {
+        if (switching) await rpc("oc_change_path", { p_path: data.path, p_confirm: true });
         const result = await rpc("oc_save_registration", { p: data });
         editing = false;
         return result;
-      }, first ? "Registration saved." : "Details updated.");
+      }, first ? "Registration saved." : switching ? SWITCH[data.path][1] : "Details updated.");
     },
 
     async buy(form) {
@@ -586,7 +654,17 @@
     edit() { editing = true; render(); },
     "cancel-edit"() { editing = false; render(); },
     async signout() { await sb.auth.signOut(); window.location.reload(); },
-    accept(button) { act(button.closest("[data-invite]"), () => rpc("oc_respond_invite", { p_member: button.dataset.id, p_accept: true }), "You have joined the team."); },
+    accept(button) {
+      // joining a team replaces an individual entry: say so before it happens
+      if (me.team && me.team.solo && !window.confirm("Joining this team replaces your individual entry, which will be cancelled. Your payment is kept. Join the team?")) return;
+      act(button.closest("[data-invite]"), () => rpc("oc_respond_invite", { p_member: button.dataset.id, p_accept: true }), "You have joined the team.");
+    },
+    "switch-path"(button) {
+      const scope = button.closest(".oc-switch");
+      const path = button.dataset.path;
+      if (!confirmSwitch(path, scope)) return;
+      act(scope, () => rpc("oc_change_path", { p_path: path, p_confirm: true }), SWITCH[path][1]);
+    },
     decline(button) {
       if (!window.confirm("Decline this team invitation?")) return;
       act(button.closest("[data-invite]"), () => rpc("oc_respond_invite", { p_member: button.dataset.id, p_accept: false }), "Invitation declined.");

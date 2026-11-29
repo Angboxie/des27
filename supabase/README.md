@@ -142,6 +142,16 @@ entries, CSV exports, and the anonymous judging sheet.
   entry are kept, so they then show as "paid but not registered": void the entry in
   Payments if they shouldn't take part. Someone leading a team with other members
   can't be removed until that team is cancelled.
+- **Individual or team:** entrants switch between entering individually, having a
+  team and looking for teammates themselves (the "How you're taking part" box on
+  their team step, or their registration form) while team changes are open. They see
+  what will happen first: leaving an individual entry withdraws it and any submission;
+  a leader leaving cancels the team and releases the others. An *approved* team is
+  the one thing they can't leave themselves. Organisers can switch anyone, at any
+  time, with the **Taking part** picker in the Participants tab (for a team leader,
+  cancel the team in the Teams tab first). Payments are always kept.
+  (On a database set up before 29 Nov 2026, run
+  `migrations/20261129000000_switch_entry_type.sql` once in the SQL editor first.)
 - (On a database set up before 26 Nov 2026, run
   `migrations/20261126000000_organiser_cleanup.sql` once in the SQL editor to turn on
   the two items above.)

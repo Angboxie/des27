@@ -400,6 +400,63 @@ test("organisers can remove a participant; their payment stays on record", async
   assert.equal((await sam.me()).team, null);
 });
 
+test("switching between individual and team: entrants, with the approval lock, and organisers", async () => {
+  const [lea, mo, ivy] = await trio(["Lea", "Mo", "Ivy"]);
+  const admin = await signIn("Organiser");
+  await api.sql("insert into oc_admins (email) values ($1)", [admin.email]);
+
+  // a member of a team that isn't approved yet switches to individual: out of the team, own entry made
+  await lea.call("oc_create_team", "Swappers", "graphic", [invite(mo), invite(ivy)]);
+  await mo.call("oc_respond_invite", (await mo.me()).invitations[0].id, true);
+  let me = await mo.call("oc_change_path", "solo", false);
+  assert.equal(me.participant.path, "solo");
+  assert.equal(me.team.solo, true);
+  assert.equal((await teamOf(lea)).members.some((m) => m.name === "Mo"), false);
+
+  // a leader with someone still invited has to confirm, because the team is cancelled
+  await assert.rejects(lea.call("oc_change_path", "solo", false), /You lead team "Swappers".*confirm/);
+  me = await lea.call("oc_change_path", "solo", true);
+  assert.equal(me.team.solo, true);
+  assert.equal((await ivy.me()).invitations.length, 0);
+
+  // individual -> looking for teammates, and back
+  me = await lea.call("oc_change_path", "looking", false);
+  assert.equal(me.participant.path, "looking");
+  assert.equal(me.team, null);
+  assert.equal((await lea.call("oc_change_path", "solo", false)).team.solo, true);
+
+  // an individual entry with a submission: switching needs a confirmation (it is withdrawn)
+  await api.pay(mo);
+  assert.equal((await mo.me()).team.status, "approved");
+  await api.sql("update oc_settings set value = 'true' where key = 'submissions_open'");
+  await mo.call("oc_submit", "https://example.com/mo", "");
+  await assert.rejects(mo.call("oc_change_path", "team", false), /already has a submission/);
+  me = await mo.call("oc_change_path", "team", true);
+  assert.equal(me.team, null);
+  assert.equal(me.participant.path, "team");
+  assert.equal(me.paid, true);
+
+  // an approved team: the entrant can't leave it, an organiser can move them
+  await api.pay(lea); await api.pay(ivy);
+  await lea.call("oc_change_path", "team", false);
+  await lea.call("oc_create_team", "Locked", "graphic", [invite(ivy)]);
+  await ivy.call("oc_respond_invite", (await ivy.me()).invitations[0].id, true);
+  assert.equal((await teamOf(lea)).status, "approved");
+  await assert.rejects(ivy.call("oc_change_path", "solo", false), /already approved, so only DES/);
+  await assert.rejects(admin.call("oc_admin_set_path", lea.id, "solo"), /Cancel that team in the Teams tab/);
+  assert.equal(await admin.call("oc_admin_set_path", ivy.id, "solo"), "solo");
+  assert.equal((await ivy.me()).team.solo, true);
+  assert.notEqual((await teamOf(lea)).status, "approved");
+
+  // only organisers can use the organiser switch; nobody can switch while team changes are closed
+  await assert.rejects(ivy.call("oc_admin_set_path", lea.id, "solo"), /organis/i);
+  await api.sql("update oc_settings set value = 'false' where key = 'team_changes_open'");
+  await assert.rejects(ivy.call("oc_change_path", "looking", false), /Team changes are closed/);
+  assert.equal(await admin.call("oc_admin_set_path", ivy.id, "looking"), "looking");
+  await api.sql("update oc_settings set value = 'true' where key = 'team_changes_open'");
+  await api.sql("update oc_settings set value = 'false' where key = 'submissions_open'");
+});
+
 test("team changes can be closed for everyone", async () => {
   const [alex, olivia] = await trio(["Alex", "Olivia"]);
   await api.sql("update oc_settings set value = 'false' where key = 'team_changes_open'");

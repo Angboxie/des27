@@ -13,6 +13,9 @@
   const TABS = [["overview", "Overview"], ["participants", "Participants"], ["teams", "Teams"], ["payments", "Payments"], ["submissions", "Submissions"], ["content", "Brief & settings"]];
   const count = (list, test) => list.filter(test).length;
   const matches = (...values) => !filter || values.join(" ").toLowerCase().includes(filter.toLowerCase());
+  // how a participant takes part; being in a real team counts as "team"
+  const PATH_LABELS = { solo: "Individual", team: "Has a team", looking: "Looking for teammates" };
+  const pathOf = (p) => (p.team && !p.team.solo ? "team" : p.path);
   const yesNo = (ok, yes, no) => `<span class="oc-tick ${ok ? "is-ok" : ""}">${esc(ok ? yes : no)}</span>`;
 
   /* ---------- Tabs ---------- */
@@ -78,7 +81,12 @@
           <td>${esc(categoryLabel(p.category))}</td>
           <td>${esc(p.discord)}</td>
           <td>${yesNo(p.paid, "Paid", "Not paid")}</td>
-          <td>${p.team ? `${esc(p.team.solo ? "Individual" : p.team.name)} <small><code>${esc(p.team.code)}</code></small> ${statusPill(p.team.status)}` : `<span class="oc-tick">${p.path === "looking" ? "Looking for teammates" : "No team yet"}</span>`}</td>
+          <td>${p.team ? `${esc(p.team.solo ? "Individual" : p.team.name)} <small><code>${esc(p.team.code)}</code></small> ${statusPill(p.team.status)}` : `<span class="oc-tick">${p.path === "looking" ? "Looking for teammates" : "No team yet"}</span>`}
+            <label class="oc-pathpick"><span>Taking part</span>
+              <select data-change-path data-name="${esc(p.name)}" data-was="${esc(pathOf(p))}" aria-label="How ${esc(p.name)} takes part">
+                ${Object.entries(PATH_LABELS).map(([id, label]) => `<option value="${id}"${pathOf(p) === id ? " selected" : ""}>${esc(label)}</option>`).join("")}
+              </select>
+            </label></td>
           <td>${esc(date(p.registered_at))}</td>
           <td><button class="oc-link" type="button" data-action="remove-participant" data-name="${esc(p.name)}" data-team="${esc(p.team && !p.team.solo ? p.team.name : "")}">Remove</button><div class="oc-alert" data-alert hidden></div></td>
         </tr>`).join("") || `<tr><td colspan="8">No one matches.</td></tr>`}</tbody>
@@ -386,6 +394,23 @@
   app.addEventListener("change", (event) => {
     const box = event.target.closest("[data-setting]");
     if (box) act(box.closest("[data-settings]"), () => rpc("oc_admin_set_setting", { p_key: box.dataset.setting, p_value: box.checked }), "Saved.");
+
+    // Participants tab: switch someone between individual / team / looking
+    const pick = event.target.closest("[data-change-path]");
+    if (pick) {
+      const row = pick.closest("tr");
+      const person = data.participants.find((p) => p.user_id === row.dataset.participant);
+      const to = pick.value;
+      const effect = person && person.team && !person.team.solo
+        ? ` They will leave team "${person.team.name}": it is re-checked and its leader is emailed. (If they lead it, cancel the team in the Teams tab first.)`
+        : person && person.team && person.team.solo ? " Their individual entry (and any submission) is withdrawn." : "";
+      const sets = to === "solo" ? " An individual entry is set up for them." : "";
+      if (!window.confirm(`Change ${pick.dataset.name} to "${PATH_LABELS[to]}"?${effect}${sets} Their payment is kept.`)) {
+        pick.value = pick.dataset.was;
+        return;
+      }
+      act(row, () => rpc("oc_admin_set_path", { p_user: row.dataset.participant, p_path: to }), `${pick.dataset.name}: now "${PATH_LABELS[to]}".`);
+    }
   });
 
   // Search boxes: redraw, then put the cursor back where it was
