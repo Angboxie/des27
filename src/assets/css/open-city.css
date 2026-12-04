@@ -1137,8 +1137,10 @@
   background: #dfe4fb;
 }
 
+/* step headings. The third is a paragraph, so its selector is written to beat
+   the card's own paragraph margins and line "3" up under 1 and 2. */
 .oc-step legend,
-.oc-step__title {
+.oc-card .oc-step > .oc-step__title {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -1227,28 +1229,15 @@
   margin-bottom: 0;
 }
 
-.oc-step--send .oc-step__title {
-  margin-bottom: 0.9rem;
-}
-
 @media (max-width: 40em) {
   .oc-step { padding-left: 0; }
   .oc-step::before { display: none; }
   .oc-step legend,
-  .oc-step__title { margin-left: 0; }
+  .oc-card .oc-step > .oc-step__title { margin-left: 0; }
 
   .oc-mate,
   .oc-mate--you { grid-template-columns: minmax(0, 1fr); }
   .oc-mate__remove { margin-top: 0; justify-self: start; }
-}
-
-/* beats the card's own paragraph margins, so "3" lines up under 1 and 2 */
-.oc-card .oc-step > .oc-step__title {
-  margin: 0 0 0.9rem -2.6rem;
-}
-
-@media (max-width: 40em) {
-  .oc-card .oc-step > .oc-step__title { margin-left: 0; }
 }
 
 
