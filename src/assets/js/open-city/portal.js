@@ -630,18 +630,18 @@
 
     assign(form) {
       const email = form.email.value.trim();
-      act(form, () => rpc("oc_assign_entry", { p_entry: form.dataset.entry, p_email: email || null }), email ? `Entry set aside for ${email}.` : "Entry taken back.");
+      act(form, () => { window.OC.checkEmails(email); return rpc("oc_assign_entry", { p_entry: form.dataset.entry, p_email: email || null }); }, email ? `Entry set aside for ${email}.` : "Entry taken back.");
     },
 
     "create-team"(form) {
       const members = [...form.querySelectorAll("[data-mate]")]
         .map((row) => ({ name: row.querySelector("[name='mate-name']").value.trim(), email: row.querySelector("[name='mate-email']").value.trim() }))
         .filter((m) => m.name || m.email);
-      act(form, () => rpc("oc_create_team", { p_name: form.name.value, p_category: form.category.value, p_members: members }), "Team registered. Invitations are on their way.");
+      act(form, () => { window.OC.checkEmails(...members.map((m) => m.email)); return rpc("oc_create_team", { p_name: form.name.value, p_category: form.category.value, p_members: members }); }, "Team registered. Invitations are on their way.");
     },
 
     invite(form) {
-      act(form, () => rpc("oc_team_invite", { p_name: form.name.value, p_email: form.email.value }), "Invitation sent.");
+      act(form, () => { window.OC.checkEmails(form.email.value); return rpc("oc_team_invite", { p_name: form.name.value, p_email: form.email.value }); }, "Invitation sent.");
     },
 
     submit(form) {

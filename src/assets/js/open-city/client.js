@@ -49,7 +49,31 @@ window.OC = (() => {
   // the next action (or the payment webhook) sends whatever is waiting.
   const sendMail = () => { sb.functions.invoke("oc-mail").catch(() => {}); };
 
+  // Catches addresses that can't receive mail before anything is sent to them, such as
+  // "name@student.monash" (the ending is missing) or "name@gmail.con". Emails to those bounce.
+  const NOT_AN_ENDING = ["student", "students", "monash", "unimelb", "rmit", "swin", "swinburne", "deakin", "latrobe", "vu", "acu",
+    "federation", "torrens", "gmail", "googlemail", "outlook", "hotmail", "live", "icloud", "yahoo", "edu au", "con", "cmo", "vom", "comm", "ed", "eud"];
+  function emailProblem(value) {
+    const email = String(value || "").trim().toLowerCase();
+    if (!email) return "";
+    const match = email.match(/^[^@\s]+@([^@\s]+)$/);
+    const parts = match ? match[1].split(".") : [];
+    const ending = parts[parts.length - 1] || "";
+    if (!match || parts.length < 2 || parts.some((part) => !part) || !/^[a-z]{2,}$/.test(ending) || NOT_AN_ENDING.includes(ending)) {
+      return `"${email}" looks incomplete or mistyped. Check the ending, for example @student.monash.edu, @student.unimelb.edu.au or @gmail.com.`;
+    }
+    return "";
+  }
+  // for forms: stops with a message the form shows
+  function checkEmails(...values) {
+    for (const value of values) {
+      const problem = emailProblem(value);
+      if (problem) throw new Error(problem);
+    }
+  }
+
   async function signIn(email) {
+    checkEmails(email);
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
     if (error) throw new Error(error.status === 429 ? "Too many requests at the moment. Please try again in a few minutes." : "Couldn't send the email. Check the address and try again.");
   }
@@ -190,5 +214,5 @@ window.OC = (() => {
     URL.revokeObjectURL(a.href);
   }
 
-  return { app, config, configured, sb, content, link, esc, categoryLabel, money, date, statusPill, STATUS, rpc, sendMail, signIn, signInCard, showEmailSent, notOpenCard, alertIn, setBusy, downloadCsv };
+  return { app, config, configured, sb, content, link, esc, categoryLabel, money, date, statusPill, STATUS, rpc, sendMail, checkEmails, signIn, signInCard, showEmailSent, notOpenCard, alertIn, setBusy, downloadCsv };
 })();

@@ -155,6 +155,17 @@ entries, CSV exports, and the anonymous judging sheet.
 - (On a database set up before 26 Nov 2026, run
   `migrations/20261126000000_organiser_cleanup.sql` once in the SQL editor to turn on
   the two items above.)
+- **Emailing participants:** the **Email** tab sends one email to everyone registered,
+  or to one group (paid, not paid, confirmed entries, not confirmed yet, team leaders,
+  individual entrants, looking for teammates), optionally for one category. It shows how
+  many people and who before anything goes; **Send a test to me first** sends it to you
+  alone. Each email opens with "Dear (name)," and ends with the button to their OPEN CITY
+  page. Sending the same email to the same group twice within ten minutes is refused.
+  What was sent, to whom and by which organiser is listed under the form. Sending goes
+  through Resend, so its plan sets how many emails can go out in a day.
+  (On a database set up before 7 Dec 2026, run
+  `migrations/20261207000000_broadcast.sql` once in the SQL editor and redeploy the
+  `oc-mail` function first.)
 - **Team deadline:** turn off **Team changes are open**.
 - **Judging:** give judges the *judging sheet* download only. The *code key* links
   codes to teams and stays with DES.

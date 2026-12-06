@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { startDatabase, details } from "./harness.mjs";
 import { verifyStripeSignature, checkoutForm, createCheckoutSession, handleStripeEvent, PRODUCT } from "../functions/_shared/stripe.ts";
-import { renderEmail, drainOutbox } from "../functions/_shared/mail.ts";
+import { renderEmail, drainOutbox, resendSender } from "../functions/_shared/mail.ts";
 import { siteUrl } from "../functions/_shared/http.ts";
 
 const SECRET = "whsec_test_secret";
@@ -190,4 +190,65 @@ test("the Google Sheet feed: rows for the sheet, behind a secret", async () => {
   assert.equal(feed.Teams.length, 3);
   assert.ok(!JSON.stringify(feed).match(/S-[A-Z2-9]{6}/), "anonymous judging codes are not in the sheet");
   assert.deepEqual(feed.Summary.find((row) => row[0] === "Paid participants"), ["Paid participants", 1]);
+});
+
+test("an organiser can email everyone or one group, once, and nobody else can", async () => {
+  const api = await startDatabase();
+  const admin = await api.person("organiser@student.example.edu");
+  await api.sql("insert into oc_admins (email) values ($1)", [admin.email]);
+  const [alex, olivia, sam] = await Promise.all(["alex", "olivia", "sam"].map((n) => api.person(`${n}@student.example.edu`)));
+  for (const person of [alex, olivia, sam]) await person.call("oc_save_registration", details(person.email.split("@")[0]));
+  await api.pay(alex, 1);
+  await api.pay(sam, 1);
+  const sent = async (to) => (await api.emails(to)).filter((e) => e.template === "broadcast");
+
+  await assert.rejects(alex.call("oc_admin_broadcast", "all", null, "Hello all", "A message for everyone.", false), /Only DES organisers/);
+  await assert.rejects(alex.call("oc_admin_broadcast_preview", "all", null), /Only DES organisers/);
+
+  // the group is counted and listed before anything is sent
+  assert.equal((await admin.call("oc_admin_broadcast_preview", "all", null)).count, 3);
+  const paid = await admin.call("oc_admin_broadcast_preview", "paid", null);
+  assert.deepEqual(paid.recipients.map((r) => r.email).sort(), [alex.email, sam.email]);
+  assert.equal((await admin.call("oc_admin_broadcast_preview", "unpaid", null)).count, 1);
+  assert.equal((await admin.call("oc_admin_broadcast_preview", "paid", "uiux")).count + (await admin.call("oc_admin_broadcast_preview", "paid", "architecture")).count
+    + (await admin.call("oc_admin_broadcast_preview", "paid", "graphic")).count, 2, "categories split the group without losing anyone");
+
+  // a test goes to the organiser alone
+  assert.equal(await admin.call("oc_admin_broadcast", "paid", null, "Mentor bookings", "Bookings open on 4 January.", true), 1);
+  assert.equal((await sent(admin.email)).length, 1);
+  assert.equal((await sent(alex.email)).length, 0);
+
+  // the real thing: one each, to the group only
+  assert.equal(await admin.call("oc_admin_broadcast", "paid", null, "Mentor bookings", "Bookings open on 4 January.", false), 2);
+  assert.equal((await sent(alex.email)).length, 1);
+  assert.equal((await sent(sam.email)).length, 1);
+  assert.equal((await sent(olivia.email)).length, 0, "not paid, so not in the group");
+  await assert.rejects(admin.call("oc_admin_broadcast", "paid", null, "Mentor bookings", "Bookings open on 4 January.", false), /a few minutes ago/);
+  assert.equal((await sent(alex.email)).length, 1, "a second click does not send it twice");
+
+  await assert.rejects(admin.call("oc_admin_broadcast", "paid", null, "", "Bookings open on 4 January.", false), /subject/);
+  await assert.rejects(admin.call("oc_admin_broadcast", "judges", null, "Hello", "Bookings open on 4 January.", false), /Choose who/);
+  await assert.rejects(admin.call("oc_admin_broadcast", "leaders", null, "Hello leaders", "Nobody leads a team yet.", false), /Nobody is in that group/);
+
+  const log = await admin.call("oc_admin_broadcasts");
+  assert.equal(log.length, 1);
+  assert.equal(log[0].recipients, 2);
+  assert.equal(log[0].sent_by, admin.email);
+
+  const email = renderEmail("broadcast", { name: "Alex", subject: "Mentor bookings", body: "First paragraph\nsecond line.\n\n<b>Second</b> paragraph." }, "https://des.example/open-city/");
+  assert.equal(email.subject, "Mentor bookings");
+  assert.ok(email.html.includes("<p>Dear Alex,</p><p>First paragraph<br>second line.</p><p>&lt;b&gt;Second&lt;/b&gt; paragraph.</p>"));
+});
+
+test("the mailer waits and retries when the email service says slow down", async () => {
+  const replies = [429, 429, 200];
+  let calls = 0;
+  const fetcher = async () => new Response("{}", { status: replies[calls++] });
+  await resendSender("key", "DES <des@example.org>", undefined, fetcher, 1)({ to: "a@example.org", subject: "s", text: "t", html: "h" });
+  assert.equal(calls, 3);
+
+  calls = 0;
+  const refused = async () => { calls++; return new Response("bad address", { status: 422 }); };
+  await assert.rejects(resendSender("key", "DES <des@example.org>", undefined, refused, 1)({ to: "nope", subject: "s", text: "t", html: "h" }), /Resend 422/);
+  assert.equal(calls, 1, "other errors are not retried here");
 });

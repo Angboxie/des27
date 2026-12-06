@@ -10,7 +10,7 @@
   let filter = "";
   let notice = null;
 
-  const TABS = [["overview", "Overview"], ["participants", "Participants"], ["teams", "Teams"], ["payments", "Payments"], ["submissions", "Submissions"], ["content", "Brief & settings"]];
+  const TABS = [["overview", "Overview"], ["participants", "Participants"], ["teams", "Teams"], ["payments", "Payments"], ["submissions", "Submissions"], ["email", "Email"], ["content", "Brief & settings"]];
   const count = (list, test) => list.filter(test).length;
   const matches = (...values) => !filter || values.join(" ").toLowerCase().includes(filter.toLowerCase());
   // how a participant takes part; being in a real team counts as "team"
@@ -234,10 +234,136 @@
       ${resourceForm({})}`;
   }
 
+  /* ---------- Email tab: write to everyone, or to one group ---------- */
+
+  const AUDIENCES = [
+    ["all", "Everyone registered"],
+    ["paid", "Paid entrants"],
+    ["unpaid", "Registered but not paid"],
+    ["confirmed", "Confirmed entries"],
+    ["unconfirmed", "Not confirmed yet"],
+    ["leaders", "Team leaders"],
+    ["solo", "Individual entrants"],
+    ["looking", "Looking for teammates"],
+  ];
+  const audienceLabel = (id, category) =>
+    ((AUDIENCES.find(([key]) => key === id) || [])[1] || id) + (category ? ", " + categoryLabel(category) : "");
+
+  // what the organiser is writing; kept here so it survives the page being redrawn
+  let draft = { audience: "paid", category: "", subject: "", body: "" };
+  let group = null;     // who the chosen group is: { key, count, recipients } once loaded
+  let sentLog = null;   // earlier emails
+
+  const groupKey = () => draft.audience + "|" + draft.category;
+
+  async function loadGroup() {
+    const key = groupKey();
+    group = { key, loading: true };
+    try {
+      const found = await rpc("oc_admin_broadcast_preview", { p_audience: draft.audience, p_category: draft.category || null });
+      if (key === groupKey()) group = { key, ...found };
+    } catch (error) {
+      if (key === groupKey()) group = { key, error: error.message };
+    }
+    if (tab === "email") render();
+  }
+
+  async function loadSentLog() {
+    sentLog = [];
+    try { sentLog = await rpc("oc_admin_broadcasts"); } catch (error) { /* shown through the group error */ }
+    if (tab === "email") render();
+  }
+
+  function emailTab() {
+    if (!group || group.key !== groupKey()) loadGroup();
+    if (!sentLog) loadSentLog();
+    const ready = group && group.key === groupKey() && !group.loading && !group.error;
+    const n = ready ? group.count : null;
+    const people = (count) => `${count} ${count === 1 ? "person" : "people"}`;
+    const option = (list, value) => list.map(([id, label]) => `<option value="${esc(id)}"${id === value ? " selected" : ""}>${esc(label)}</option>`).join("");
+    const { emails } = data;
+
+    return `
+      <form class="oc-card" data-form="broadcast">
+        <div class="oc-card__head"><h2>Email participants</h2></div>
+        <p class="oc-hint">Sends one email to each person in the group, from the DES address. Only people who have filled in the registration form can be emailed.</p>
+        <div class="oc-grid">
+          <label class="oc-field"><span>Send to</span>
+            <select name="audience" data-draft="audience">${option(AUDIENCES, draft.audience)}</select>
+          </label>
+          <label class="oc-field"><span>Category</span>
+            <select name="category" data-draft="category">${option([["", "All categories"], ...(content.categories || []).map((c) => [c.id, c.label])], draft.category)}</select>
+          </label>
+        </div>
+        ${group && group.error ? `
+          <p class="oc-alert" data-tone="bad">${esc(group.error)}</p>
+          <p class="oc-hint">If this is the first time the Email tab is used, the database needs a one-off update: run <code>supabase/migrations/20261207000000_broadcast.sql</code> in Supabase's SQL editor, then press Refresh.</p>` : `
+          <details class="oc-doc">
+            <summary><span>${ready ? people(n) + " will get this email" : "Counting&hellip;"}</span><small>${esc(audienceLabel(draft.audience, draft.category))} &middot; show who</small></summary>
+            ${ready && n ? `<ul class="oc-plain">${group.recipients.map((r) => `<li>${esc(r.name)} <small>${esc(r.email)}</small></li>`).join("")}</ul>` : `<p class="oc-hint">Nobody is in this group yet.</p>`}
+          </details>`}
+        <label class="oc-field"><span>Subject</span>
+          <input name="subject" data-draft="subject" required maxlength="150" placeholder="OPEN CITY 2027: " value="${esc(draft.subject)}">
+        </label>
+        <label class="oc-field"><span>Message</span>
+          <textarea name="body" data-draft="body" required rows="10" maxlength="8000" placeholder="Write the message here.">${esc(draft.body)}</textarea>
+        </label>
+        <p class="oc-hint">Each email opens with &ldquo;Dear (their name),&rdquo; and ends with a button to their OPEN CITY page, so leave both out. Leave a blank line between paragraphs. Links are sent as plain text: paste the full address.</p>
+        <div class="oc-alert" data-alert hidden></div>
+        <div class="oc-actions">
+          <button class="oc-btn" type="submit" ${ready && n ? "" : "disabled"}>${ready && n ? "Send to " + people(n) : "Send"}</button>
+          <button class="oc-btn oc-btn--line" type="button" data-action="broadcast-test" ${group && group.error ? "disabled" : ""}>Send a test to me first</button>
+          <span class="oc-hint">Emails: ${emails.sent} sent, ${emails.waiting} waiting, ${emails.failed} failed.</span>
+        </div>
+      </form>
+      <div class="oc-card">
+        <h3>Sent before</h3>
+        ${sentLog && sentLog.length ? `
+          <div class="oc-scroll"><table class="oc-table">
+            <thead><tr><th>Sent</th><th>Subject</th><th>To</th><th class="oc-num">People</th><th>By</th></tr></thead>
+            <tbody>${sentLog.map((b) => `<tr>
+              <td>${esc(date(b.created_at))}</td>
+              <td><details><summary>${esc(b.subject)}</summary>${esc(b.body).replace(/\n/g, "<br>")}</details></td>
+              <td>${esc(audienceLabel(b.audience, b.category))}</td>
+              <td class="oc-num">${esc(b.recipients)}</td>
+              <td>${esc(b.sent_by)}</td>
+            </tr>`).join("")}</tbody>
+          </table></div>` : `<p class="oc-hint">Nothing has been sent from here yet.</p>`}
+      </div>`;
+  }
+
+  // A big send goes out in batches: keep nudging the mailer until the queue is empty or stops moving
+  async function sendWaitingEmails() {
+    for (let round = 0; round < 12 && data.emails.waiting; round++) {
+      const before = data.emails.waiting;
+      try { await sb.functions.invoke("oc-mail"); } catch (error) { break; }
+      await load();
+      if (data.emails.waiting >= before) break;
+    }
+    notice = data.emails.waiting
+      ? [`${data.emails.waiting} emails are still waiting. They are retried automatically: press Refresh in a few minutes to check.`, "hold"]
+      : data.emails.failed
+        ? [`Sent. ${data.emails.failed} emails in total have failed for good (usually a mistyped address).`, "hold"]
+        : ["All emails have been sent.", "ok"];
+    render();
+  }
+
+  function sendBroadcast(scope, test) {
+    const args = { p_audience: draft.audience, p_category: draft.category || null, p_subject: draft.subject, p_body: draft.body, p_test: test };
+    return act(scope, async () => {
+      const queued = await rpc("oc_admin_broadcast", args);
+      if (test) return `Test sent to ${data.me}. Check how it reads, then send it to the group.`;
+      draft = { ...draft, subject: "", body: "" };
+      sentLog = null;
+      setTimeout(sendWaitingEmails, 0);   // after the dashboard has reloaded
+      return `Queued for ${queued} ${queued === 1 ? "person" : "people"}. Sending now: keep this page open.`;
+    });
+  }
+
   /* ---------- Drawing ---------- */
 
   function render() {
-    const views = { overview, participants, teams, payments, submissions, content: contentTab };
+    const views = { overview, participants, teams, payments, submissions, email: emailTab, content: contentTab };
     app.innerHTML = `
       <div class="oc-bar">
         <span>Organiser: <strong>${esc(data.me)}</strong></span>
@@ -295,6 +421,11 @@
     ...exportsCsv,
     reload() { notice = null; load(); },
     async signout() { await sb.auth.signOut(); window.location.reload(); },
+    "broadcast-test"(button) {
+      const form = button.closest("form");
+      if (!form.reportValidity()) return;
+      sendBroadcast(form, true);
+    },
     reminders(button) {
       if (!window.confirm("Email a reminder to everyone whose registration or team is incomplete?")) return;
       act(button.closest(".oc-card"), async () => `${await rpc("oc_admin_send_reminders")} reminders queued.`);
@@ -314,7 +445,7 @@
       const email = window.prompt("Email address of the person to add (they still have to accept):");
       if (!email) return;
       const name = window.prompt("Their name:") || email;
-      act(card, () => rpc("oc_admin_add_member", { p_team: card.dataset.team, p_name: name, p_email: email }), "Invitation sent.");
+      act(card, () => { window.OC.checkEmails(email); return rpc("oc_admin_add_member", { p_team: card.dataset.team, p_name: name, p_email: email }); }, "Invitation sent.");
     },
     "remove-participant"(button) {
       const { name, team } = button.dataset;
@@ -359,8 +490,14 @@
         window.OC.alertIn(form, error.message);
       }
     },
+    broadcast(form) {
+      const n = group && group.count;
+      if (!n) return;
+      if (!window.confirm(`Send "${draft.subject}" to ${n} ${n === 1 ? "person" : "people"} (${audienceLabel(draft.audience, draft.category)})? It can't be recalled once sent.`)) return;
+      sendBroadcast(form, false);
+    },
     grant(form) {
-      act(form, () => rpc("oc_admin_grant_entry", { p_email: form.email.value, p_note: form.note.value }), "Entry granted.");
+      act(form, () => { window.OC.checkEmails(form.email.value); return rpc("oc_admin_grant_entry", { p_email: form.email.value, p_note: form.note.value }); }, "Entry granted.");
     },
     settings(form) {
       act(form.closest("[data-settings]"), async () => {
@@ -392,6 +529,9 @@
   });
 
   app.addEventListener("change", (event) => {
+    const choice = event.target.closest("select[data-draft]");
+    if (choice) { draft[choice.dataset.draft] = choice.value; return render(); }
+
     const box = event.target.closest("[data-setting]");
     if (box) act(box.closest("[data-settings]"), () => rpc("oc_admin_set_setting", { p_key: box.dataset.setting, p_value: box.checked }), "Saved.");
 
@@ -415,6 +555,7 @@
 
   // Search boxes: redraw, then put the cursor back where it was
   app.addEventListener("input", (event) => {
+    if (event.target.matches("input[data-draft], textarea[data-draft]")) { draft[event.target.dataset.draft] = event.target.value; return; }
     if (!event.target.matches("[data-filter]")) return;
     filter = event.target.value;
     render();

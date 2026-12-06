@@ -98,6 +98,11 @@ const TEMPLATES: Record<string, (d: Data) => Draft> = {
       d.paid ? "" : "You also still need a paid entry.",
       "Create a team, accept an invitation, or switch to entering individually from your OPEN CITY page."],
   }),
+  // written by an organiser in the dashboard's Email tab
+  broadcast: (d) => ({
+    subject: s(d.subject) || "DES OPEN CITY 2027",
+    body: [d.name ? `Dear ${s(d.name)},` : "", ...s(d.body).split(/\n\s*\n/).map((paragraph) => paragraph.trim())],
+  }),
   reminder_register: () => ({
     subject: "OPEN CITY 2027: complete your registration",
     body: ["Your OPEN CITY 2027 entry is paid, but your registration form isn't filled in yet. It takes about two minutes."],
@@ -117,20 +122,26 @@ export function renderEmail(template: string, data: Data, portalUrl: string): Om
   const text = [...body, "", `Registration page: ${portalUrl}`, "", footer].join("\n");
   const html =
     `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#0d0d0d;max-width:34em">` +
-    body.map((line) => `<p>${escapeHtml(line)}</p>`).join("") +
+    body.map((line) => `<p>${escapeHtml(line).replace(/\n/g, "<br>")}</p>`).join("") +
     `<p><a href="${escapeHtml(portalUrl)}" style="display:inline-block;padding:12px 22px;background:#d8f26d;color:#0d0d0d;border:2px solid #0d0d0d;border-radius:8px;text-decoration:none;font-weight:bold">Open the registration page</a></p>` +
     `<p style="font-size:13px;color:#5f5f5f">${escapeHtml(footer)}</p></div>`;
   return { subject: draft.subject, text, html };
 }
 
-export function resendSender(apiKey: string, from: string, replyTo: string | undefined, fetcher: typeof fetch = fetch) {
+export function resendSender(apiKey: string, from: string, replyTo: string | undefined, fetcher: typeof fetch = fetch, pauseMs = 1100) {
   return async (message: Message): Promise<void> => {
-    const response = await fetcher("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [message.to], subject: message.subject, text: message.text, html: message.html, ...(replyTo ? { reply_to: replyTo } : {}) }),
-    });
-    if (!response.ok) throw new Error(`Resend ${response.status}: ${(await response.text()).slice(0, 200)}`);
+    // Resend only takes a few emails a second. When it says "slow down" (429), wait and try again,
+    // so a send to everyone doesn't leave half the emails failed.
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetcher("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [message.to], subject: message.subject, text: message.text, html: message.html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+      });
+      if (response.ok) return;
+      if (response.status === 429 && attempt < 4) { await new Promise((resolve) => setTimeout(resolve, pauseMs)); continue; }
+      throw new Error(`Resend ${response.status}: ${(await response.text()).slice(0, 200)}`);
+    }
   };
 }
 
