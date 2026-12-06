@@ -24,7 +24,7 @@ insert into public.oc_settings (key, value) values
   ('currency',           '"aud"'),
   ('team_changes_open',  'true'),    -- participants can still form / change teams
   ('submissions_open',   'false'),   -- approved entries can lodge their submission link
-  ('discord_invite',     '"https://discord.gg/JAarUc9HZ"'),   -- shown to paid participants only
+  ('discord_invite',     '"https://discord.gg/sZbzYYx9JT"'),   -- shown to paid participants only
   ('team_finder_url',    'null');    -- Discord team-finder forum, paid participants only
 
 -- DES organisers who can open the admin dashboard (lower-case email addresses)
