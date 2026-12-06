@@ -61,7 +61,24 @@ window.OC = (() => {
   const withGoogle = config.signinGoogle === "true";
   const withCode = config.signinCode === "true";
 
-  const signInCard = (heading, intro) => `
+  // The button in the sign-in email brings people here with ?token_hash=...
+  // Nothing is used up until they press Continue, so mail scanners that open
+  // every link (university Outlook does) can't spend the code before they do.
+  const linkToken = (() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("token_hash") ? { token_hash: params.get("token_hash"), type: params.get("type") || "email" } : null;
+    } catch (e) { return null; }
+  })();
+
+  const signInCard = (heading, intro) => linkToken ? `
+    <form class="oc-card oc-signin" data-oc-link-signin>
+      <h2>${esc(heading)}</h2>
+      <p>You're nearly there. Press the button to finish signing in.</p>
+      <div class="oc-alert" data-alert hidden></div>
+      <button class="oc-btn" type="submit">Finish signing in</button>
+      <p class="oc-hint"><a href="${esc(window.location.pathname)}">Use a different email address</a></p>
+    </form>` : `
     <form class="oc-card oc-signin" data-form="signin">
       <h2>${esc(heading)}</h2>
       <p>${esc(intro)}</p>
@@ -115,7 +132,20 @@ window.OC = (() => {
       const { error } = await sb.auth.verifyOtp({ email: form.dataset.email, token: form.code.value.replace(/\D/g, ""), type: "email" });
       if (error) {
         setBusy(form, false);
-        return alertIn(form, "That code didn't work. Check it, or go back and request a new one: codes expire after a short while.");
+        return alertIn(form, "That code didn't work. Only the code in the newest email works, and only once. Check it, or reload this page and request a new one.");
+      }
+      window.location.replace(window.location.pathname);
+    });
+
+    document.addEventListener("submit", async (event) => {
+      const form = event.target.closest("[data-oc-link-signin]");
+      if (!form) return;
+      event.preventDefault();
+      setBusy(form, true);
+      const { error } = await sb.auth.verifyOtp(linkToken);
+      if (error) {
+        setBusy(form, false);
+        return alertIn(form, "This sign-in link has already been used or has expired. Choose \"Use a different email address\" below to request a new one.");
       }
       window.location.replace(window.location.pathname);
     });

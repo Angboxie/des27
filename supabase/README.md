@@ -183,7 +183,11 @@ sign-in quicker. Turn each on only after its setup below is done.
 
 **`emailCode`: a 6-digit code as well as the link.** In Supabase, open the sign-in
 (Authentication) email templates, choose the magic link template, and paste in
-`email-templates/sign-in-link.html` (it now includes `{{ .Token }}`). Then set
+`email-templates/sign-in-link.html`. Paste the same thing into the **confirm signup**
+template: that is the one a first-time entrant receives. (The button in it opens the
+sign-in page, where the person presses "Finish signing in". It must not be
+`{{ .ConfirmationURL }}`: university mail scanners open every link in an email, which
+used the code up before the student could type it.) Then set
 `"emailCode": true`. The sign-in page shows a box for the code, so the person is
 signed in on the page they started from, whichever app opened the email.
 
