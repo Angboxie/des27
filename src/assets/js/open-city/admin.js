@@ -57,7 +57,7 @@
     const unpaid = (full.members || []).filter((m) => !m.paid && m.email);
     const people = unpaid.length ? unpaid : [fallback].filter((m) => m && m.email);
     const to = people.map((m) => m.email);
-    return `<a class="oc-pill-link" href="${esc(gmailDraft(to, "Follow up on payment", paymentEmail(full, people)))}" target="_blank" rel="noopener"
+    return `<a class="oc-pill-link" href="${esc(gmailDraft(to, "DES OPEN CITY 2027: follow up on payment", paymentEmail(full, people)))}" target="_blank" rel="noopener"
       title="Email ${esc(to.join(", "))} in Gmail">${statusPill(team.status)}</a>`;
   }
 
