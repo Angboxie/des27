@@ -20,12 +20,13 @@
   const yesNo = (ok, yes, no) => `<span class="oc-tick ${ok ? "is-ok" : ""}">${esc(ok ? yes : no)}</span>`;
 
   // "Waiting on payment" opens a Gmail draft to whoever in the entry hasn't paid yet.
-  // authuser picks the DES inbox when it is signed in; otherwise Gmail uses the default account.
-  const DES_EMAIL = window.OC.config.contact || "";
+  // /mail/u/<address>/ opens it in the DES account (followUpGmail in _data/opencity.json) when
+  // that account is signed in to the browser; if it isn't, Gmail falls back to the default account.
+  const DES_EMAIL = window.OC.config.followUpGmail || "";
   function gmailDraft(to, subject, body) {
     const query = new URLSearchParams({ view: "cm", fs: "1", to: to.join(","), su: subject, body });
-    if (DES_EMAIL) query.set("authuser", DES_EMAIL);
-    return "https://mail.google.com/mail/?" + query.toString();
+    const account = DES_EMAIL ? "u/" + DES_EMAIL.replace(/[^a-z0-9@._+-]/gi, "") + "/" : "";
+    return "https://mail.google.com/mail/" + account + "?" + query.toString();
   }
   // "Olivia", "Olivia and James", "Olivia, James and Sam"
   const joinNames = (names) => (names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]);
