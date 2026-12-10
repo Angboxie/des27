@@ -8,6 +8,7 @@
   let data = null;
   let tab = "overview";
   let filter = "";
+  let paidFilter = "all";   // Participants tab: all / paid / unpaid
   let notice = null;
 
   const TABS = [["overview", "Overview"], ["participants", "Participants"], ["teams", "Teams"], ["payments", "Payments"], ["submissions", "Submissions"], ["email", "Email"], ["content", "Brief & settings"]];
@@ -17,6 +18,48 @@
   const PATH_LABELS = { solo: "Individual", team: "Has a team", looking: "Looking for teammates" };
   const pathOf = (p) => (p.team && !p.team.solo ? "team" : p.path);
   const yesNo = (ok, yes, no) => `<span class="oc-tick ${ok ? "is-ok" : ""}">${esc(ok ? yes : no)}</span>`;
+
+  // "Waiting on payment" opens a Gmail draft to whoever in the entry hasn't paid yet.
+  // authuser picks the DES inbox when it is signed in; otherwise Gmail uses the default account.
+  const DES_EMAIL = window.OC.config.contact || "";
+  function gmailDraft(to, subject, body) {
+    const query = new URLSearchParams({ view: "cm", fs: "1", to: to.join(","), su: subject, body });
+    if (DES_EMAIL) query.set("authuser", DES_EMAIL);
+    return "https://mail.google.com/mail/?" + query.toString();
+  }
+  // "Olivia", "Olivia and James", "Olivia, James and Sam"
+  const joinNames = (names) => (names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]);
+  function paymentEmail(team, people) {
+    const first = (name) => String(name || "").trim().split(/\s+/)[0] || "there";
+    // someone entering alone: the date they registered; a team: the date it was set up
+    const registered = team.solo && (data.participants.find((p) => people[0] && p.email === people[0].email) || {}).registered_at;
+    const when = team.solo
+      ? `You registered for OPEN CITY on ${date(registered || team.created_at)}`
+      : `Your OPEN CITY team "${team.name}" (Team ID ${team.code}) was set up on ${date(team.created_at)}`;
+    const price = data.settings && data.settings.price_cents ? `Each entry is ${money(data.settings.price_cents)}. ` : "";
+    return [
+      `Hi ${joinNames(people.map((m) => first(m.name)))},`,
+      "",
+      `${when}, but we haven't received payment for ${people.length > 1 ? "your entries" : "your entry"} yet, so ${team.solo ? "it" : "the team"} can't be approved.`,
+      "",
+      `${price}You can pay here:`,
+      window.OC.link("portal"),
+      "",
+      "If you've already paid or have any questions, just reply to this email.",
+      "",
+      "Thanks,",
+      "DES OPEN CITY team",
+    ].join("\n");
+  }
+  function teamStatus(team, fallback) {
+    if (team.status !== "pending_payment") return statusPill(team.status);
+    const full = data.teams.find((t) => t.code === team.code) || team;
+    const unpaid = (full.members || []).filter((m) => !m.paid && m.email);
+    const people = unpaid.length ? unpaid : [fallback].filter((m) => m && m.email);
+    const to = people.map((m) => m.email);
+    return `<a class="oc-pill-link" href="${esc(gmailDraft(to, "Follow up on payment", paymentEmail(full, people)))}" target="_blank" rel="noopener"
+      title="Email ${esc(to.join(", "))} in Gmail">${statusPill(team.status)}</a>`;
+  }
 
   /* ---------- Tabs ---------- */
 
@@ -67,10 +110,17 @@
   }
 
   function participants() {
-    const rows = data.participants.filter((p) => matches(p.name, p.email, p.institution, p.discord, p.team && p.team.name, p.team && p.team.code));
+    const byPaid = { all: () => true, paid: (p) => p.paid, unpaid: (p) => !p.paid };
+    const rows = data.participants
+      .filter(byPaid[paidFilter])
+      .filter((p) => matches(p.name, p.email, p.institution, p.discord, p.team && p.team.name, p.team && p.team.code));
+    const paidButton = (id, label) => `<button type="button" data-paid-filter="${id}" aria-pressed="${paidFilter === id}">${esc(label)} <span>${count(data.participants, byPaid[id])}</span></button>`;
     return `
       <div class="oc-toolbar">
         <input type="search" placeholder="Search name, email, university, team" value="${esc(filter)}" data-filter aria-label="Search participants">
+        <div class="oc-segmented" role="group" aria-label="Filter by payment">
+          ${paidButton("all", "All")}${paidButton("paid", "Paid")}${paidButton("unpaid", "Not paid")}
+        </div>
         <button class="oc-btn oc-btn--line" type="button" data-action="csv-participants">Download CSV</button>
       </div>
       <div class="oc-scroll"><table class="oc-table">
@@ -81,7 +131,7 @@
           <td>${esc(categoryLabel(p.category))}</td>
           <td>${esc(p.discord)}</td>
           <td>${yesNo(p.paid, "Paid", "Not paid")}</td>
-          <td>${p.team ? `${esc(p.team.solo ? "Individual" : p.team.name)} <small><code>${esc(p.team.code)}</code></small> ${statusPill(p.team.status)}` : `<span class="oc-tick">${p.path === "looking" ? "Looking for teammates" : "No team yet"}</span>`}
+          <td>${p.team ? `${esc(p.team.solo ? "Individual" : p.team.name)} <small><code>${esc(p.team.code)}</code></small> ${teamStatus(p.team, p)}` : `<span class="oc-tick">${p.path === "looking" ? "Looking for teammates" : "No team yet"}</span>`}
             <label class="oc-pathpick"><span>Taking part</span>
               <select data-change-path data-name="${esc(p.name)}" data-was="${esc(pathOf(p))}" aria-label="How ${esc(p.name)} takes part">
                 ${Object.entries(PATH_LABELS).map(([id, label]) => `<option value="${id}"${pathOf(p) === id ? " selected" : ""}>${esc(label)}</option>`).join("")}
@@ -516,7 +566,9 @@
 
   app.addEventListener("click", (event) => {
     const tabButton = event.target.closest("[data-tab]");
-    if (tabButton) { tab = tabButton.dataset.tab; filter = ""; notice = null; return render(); }
+    if (tabButton) { tab = tabButton.dataset.tab; filter = ""; paidFilter = "all"; notice = null; return render(); }
+    const paidButton = event.target.closest("[data-paid-filter]");
+    if (paidButton) { paidFilter = paidButton.dataset.paidFilter; return render(); }
     const button = event.target.closest("[data-action]");
     if (button && actions[button.dataset.action]) actions[button.dataset.action](button);
   });

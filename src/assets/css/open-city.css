@@ -689,6 +689,50 @@
 
 .oc-toolbar input { flex: 1 1 16rem; }
 
+/* Participants tab: All / Paid / Not paid */
+.oc-segmented {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1.5px solid var(--des-blue);
+  border-radius: 0.5rem;
+}
+
+.oc-segmented button {
+  min-height: 2.9rem;
+  padding: 0 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--des-blue-deep);
+  background: var(--des-white);
+  border: 0;
+  cursor: pointer;
+}
+
+.oc-segmented button + button { border-left: 1.5px solid var(--des-blue); }
+.oc-segmented button span { font-weight: 400; opacity: 0.7; }
+.oc-segmented button:hover { background: #eef0ff; }
+
+.oc-segmented button[aria-pressed="true"] {
+  color: var(--des-white);
+  background: var(--des-blue-deep);
+}
+
+.oc-segmented button:focus-visible {
+  outline: 3px solid rgba(58, 79, 224, 0.35);
+  outline-offset: -3px;
+}
+
+/* "Waiting on payment" in the Participants tab opens a Gmail draft */
+.oc-pill-link { text-decoration: none; }
+.oc-pill-link .oc-pill { cursor: pointer; }
+.oc-pill-link .oc-pill::after { content: " \2197"; }
+.oc-pill-link:hover .oc-pill,
+.oc-pill-link:focus-visible .oc-pill {
+  color: var(--des-white);
+  background: var(--des-blue-deep);
+  border-color: var(--des-blue-deep);
+}
+
 .oc-scroll {
   overflow-x: auto;
   background: var(--des-white);
