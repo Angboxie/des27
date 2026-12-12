@@ -64,36 +64,6 @@ scripts:
   </div>
 </section>
 
-{# ---------- Mentors ---------- #}
-{# People and wording: _data/opencity.json (mentors), grouped by category #}
-<section class="ed-section" id="mentors" aria-labelledby="mentors-title">
-  <div class="des-container">
-    <h2 id="mentors-title" class="ev-heading reveal">
-      <span class="ev-heading__big">Meet the</span>
-      <span class="ev-heading__script script">Mentors</span>
-    </h2>
-    <p class="ol-mentors__lead reveal" style="--delay: 100ms">Eight people from practice, industry and research, here to guide entrants in each category.</p>
-    {% for cat in opencity.categories %}
-      <div class="ol-mentors__group ol-mentors__group--{{ cat.id }} reveal">
-        <h3 class="ol-mentors__cat"><span class="script" aria-hidden="true">{{ "ABC"[loop.index0] }}</span>{{ cat.label }}</h3>
-        <ul class="ol-mentors">
-          {% for person in opencity.mentors[cat.id] %}
-            <li class="ol-mentor">
-              <img class="ol-mentor__photo" src="{{ person.photo }}" alt="" width="480" height="480" loading="lazy">
-              <h4>{{ person.name }}</h4>
-              <p class="ol-mentor__role">{{ person.role }}</p>
-              <details>
-                <summary>Read bio<span class="visually-hidden">: {{ person.name }}</span></summary>
-                {% for para in person.bio %}<p>{{ para }}</p>{% endfor %}
-              </details>
-            </li>
-          {% endfor %}
-        </ul>
-      </div>
-    {% endfor %}
-  </div>
-</section>
-
 {# ---------- What it is ---------- #}
 <section class="ed-section ed-section--cream" aria-labelledby="about-title">
   <div class="des-container ol-about">
@@ -178,6 +148,36 @@ scripts:
       <iframe class="ol-reader__frame" title="OPEN CITY 2027 competition brief" data-brief-frame></iframe>
       <p class="ol-reader__open"><a href="{{ opencity.briefs.full.file }}" target="_blank" rel="noopener" data-brief-newtab>Open this brief in a new tab {{ arrow | safe }}</a></p>
     </div>
+  </div>
+</section>
+
+{# ---------- Mentors ---------- #}
+{# People and wording: _data/opencity.json (mentors), grouped by category #}
+<section class="ed-section" id="mentors" aria-labelledby="mentors-title">
+  <div class="des-container">
+    <h2 id="mentors-title" class="ev-heading reveal">
+      <span class="ev-heading__big">Meet the</span>
+      <span class="ev-heading__script script">Mentors</span>
+    </h2>
+    <p class="ol-mentors__lead reveal" style="--delay: 100ms">Eight people from practice, industry and research, here to guide entrants in each category.</p>
+    {% for cat in opencity.categories %}
+      <div class="ol-mentors__group ol-mentors__group--{{ cat.id }} reveal">
+        <h3 class="ol-mentors__cat"><span class="script" aria-hidden="true">{{ "ABC"[loop.index0] }}</span>{{ cat.label }}</h3>
+        <ul class="ol-mentors">
+          {% for person in opencity.mentors[cat.id] %}
+            <li class="ol-mentor">
+              <img class="ol-mentor__photo" src="{{ person.photo }}" alt="" width="480" height="480" loading="lazy">
+              <h4>{{ person.name }}</h4>
+              <p class="ol-mentor__role">{{ person.role }}</p>
+              <details>
+                <summary>Read bio<span class="visually-hidden">: {{ person.name }}</span></summary>
+                {% for para in person.bio %}<p>{{ para }}</p>{% endfor %}
+              </details>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
   </div>
 </section>
 
