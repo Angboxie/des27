@@ -48,8 +48,9 @@ scripts:
       <div class="ol-hero__actions reveal" style="--delay: 420ms">
         {{ registerButton() }}
         <a class="ev-btn" href="#brief">The brief</a>
-        <a class="ev-btn" href="#mentors">Meet the mentors</a>
       </div>
+      {# a quiet text link on its own line, so the two buttons stay a pair #}
+      <p class="ol-hero__more reveal" style="--delay: 470ms"><a href="#mentors">Meet the mentors <span aria-hidden="true">↓</span></a></p>
       <ul class="ol-stats reveal" style="--delay: 520ms">
         {% for stat in page_.heroStats %}
           <li><strong data-count>{{ stat.big }}</strong><span>{{ stat.label }}</span></li>
@@ -153,12 +154,14 @@ scripts:
 </section>
 
 {# ---------- Mentors ---------- #}
-{# Eight tall panels side by side, each with a small round photo and the name. The one you point at (or tap) opens
-   out to show the bio and the others close to slivers, so the whole section
-   stays on one screen (assets/js/open-city/landing.js). Without JavaScript
-   every mentor is simply listed. People and wording: _data/opencity.json (mentors). #}
+{# Eight tall panels side by side, each with a small round photo and the name.
+   One is open, showing the bio; the rest are slivers, so it all fits one screen.
+   On a computer the section holds still while you scroll and the panels open in
+   turn; on tablets and phones you tap one (assets/js/open-city/landing.js).
+   Without JavaScript every mentor is simply listed.
+   People and wording: _data/opencity.json (mentors). #}
 <section class="ed-section ol-mentors" id="mentors" aria-labelledby="mentors-title" data-mentors>
-  <div class="des-container">
+  <div class="des-container ol-mentors__pin">
     <div class="ol-mentors__top">
       <h2 id="mentors-title" class="ol-mentors__title reveal">Meet the <span class="script">Mentors</span></h2>
       <p class="ol-mentors__lead reveal" style="--delay: 100ms">Eight people from practice, industry and research, here to guide entrants in each category.</p>

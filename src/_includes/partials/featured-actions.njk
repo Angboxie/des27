@@ -1,0 +1,19 @@
+{#
+  Buttons on the featured event band (home page and Events page).
+  When the event has its own sign-up page ("signupUrl" in events.json) there
+  are two: one straight to signing up, one to the event's page. Otherwise one.
+#}
+{% set reg = featured.registration %}
+{% set eventPage = (reg and reg.url) or ('/events/' + featured.id + '/') %}
+{% set arrow %}<svg class="ev-arrow" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M4 12 12 4M5.5 4H12v6.5" /></svg>{% endset %}
+<div class="ev-featured__actions reveal" style="--delay: 420ms">
+  {% if reg and reg.status == "open" and reg.signupUrl %}
+    <a class="ev-btn ev-btn--lime" data-magnetic href="{{ reg.signupUrl }}">Sign Up Now {{ arrow | safe }}</a>
+    <a class="ev-btn" href="{{ eventPage }}">About the event</a>
+  {% else %}
+    <a class="ev-btn ev-btn--lime" data-magnetic href="{{ eventPage }}">
+      {% if reg and reg.status == "open" %}Sign Up Now{% else %}Find Out More{% endif %}
+      {{ arrow | safe }}
+    </a>
+  {% endif %}
+</div>

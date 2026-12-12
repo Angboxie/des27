@@ -25,6 +25,43 @@
   gap: 0.75rem 1rem;
 }
 
+/* "Meet the mentors": a text link under the two buttons, never a third button */
+.ol-hero__more {
+  margin: 0.9rem 0 0;
+  font-size: clamp(0.75rem, 1vw, 0.9rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ol-hero__more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding-block: 0.35em;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--des-lime);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.ol-hero__more span {
+  color: var(--des-lime);
+  transition: transform 0.25s var(--ease-out);
+}
+
+.ol-hero__more a:hover,
+.ol-hero__more a:focus-visible {
+  color: var(--des-lime);
+}
+
+.ol-hero__more a:hover span,
+.ol-hero__more a:focus-visible span {
+  transform: translateY(0.2em);
+}
+
 .ol-cta {
   padding: 1em 1.9em;
   font-size: clamp(0.95rem, 1.3vw, 1.2rem);
@@ -691,6 +728,32 @@
 
 .ol-mentors {
   padding-block: clamp(2rem, 6vh, 4.5rem);
+}
+
+/* Computers: the section is several screens tall and its contents stick under
+   the header, so scrolling through it opens the panels one by one
+   (landing.js picks which from how far you have scrolled). */
+.ol-mentors.is-scrolly {
+  --header: clamp(3.25rem, 4.6vw, 4.25rem);
+  --turn: 30vh;                       /* scrolling needed per mentor */
+  height: calc(100vh - var(--header) + 7 * var(--turn));
+  padding-block: 0;
+}
+
+.ol-mentors.is-scrolly .ol-mentors__pin {
+  position: sticky;
+  top: var(--header);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: calc(100vh - var(--header));
+}
+
+/* jumping here from the hero links: stop with the section's top edge just
+   under the sticky header, not hidden behind it */
+#brief,
+#mentors {
+  scroll-margin-top: clamp(3.25rem, 4.6vw, 4.25rem);
 }
 
 .ol-mentors__top {

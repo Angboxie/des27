@@ -116,10 +116,7 @@ scripts:
       </h2>
       <p class="ev-featured__text reveal" style="--delay: 320ms">{{ featured.summary }}</p>
 
-      <a class="ev-btn ev-btn--lime reveal" data-magnetic style="--delay: 420ms" href="{{ (featured.registration and featured.registration.url) or ('/events/' + featured.id + '/') }}">
-        {% if featured.registration and featured.registration.status == "open" %}Sign Up Now{% else %}Find Out More{% endif %}
-        <svg class="ev-arrow" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M4 12 12 4M5.5 4H12v6.5" /></svg>
-      </a>
+      {% include "partials/featured-actions.njk" %}
     </div>
 
     <p class="ev-featured__date reveal" style="--delay: 200ms">

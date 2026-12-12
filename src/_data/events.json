@@ -13,6 +13,7 @@
     "registration": {
       "status": "open",
       "url": "/open-city/",
+      "signupUrl": "/open-city/register/",
       "deadline": null
     },
     "remindUrl": null,

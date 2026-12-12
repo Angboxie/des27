@@ -42,14 +42,18 @@
   ready.then(() => numbers.forEach((el) => observer.observe(el)));
 })();
 
-// Mentors: a row of photo panels with one open at a time. Pointing at a panel
-// (with a mouse), tapping it or tabbing to it opens it and closes the rest.
+// Mentors: a row of panels with one open at a time.
+// On a computer the section holds still while you scroll and the panels open
+// one after another; clicking a panel scrolls to its turn. On tablets and
+// phones (and for people who ask for less motion) a tap opens a panel.
 (function () {
   const section = document.querySelector("[data-mentors]");
   if (!section) return;
+  const pin = section.querySelector(".ol-mentors__pin");
   const row = section.querySelector(".ol-fan");
   const items = [...section.querySelectorAll("[data-mentor]")];
-  if (!row || !items.length) return;
+  if (!pin || !row || !items.length) return;
+  const scrolly = window.matchMedia("(min-width: 60em) and (prefers-reduced-motion: no-preference)");
 
   function open(item) {
     items.forEach((other) => {
@@ -69,16 +73,51 @@
     row.style.setProperty("--text-w", Math.round(unit * grow * 0.7) + "px");
   }
 
-  const canHover = window.matchMedia("(hover: hover) and (min-width: 60em)");
-  items.forEach((item) => {
+  // --- scrolling through them ---
+  // The section is made taller than the screen and its contents stick in
+  // place (CSS, .is-scrolly); how far through that extra height the page has
+  // scrolled picks the open panel.
+  const stuckAt = () => parseFloat(getComputedStyle(pin).top) || 0;
+  const travel = () => section.offsetHeight - pin.offsetHeight;
+  let shown = -1;
+
+  function follow() {
+    if (!scrolly.matches) return;
+    const done = (stuckAt() - section.getBoundingClientRect().top) / Math.max(travel(), 1);
+    const index = Math.max(0, Math.min(items.length - 1, Math.floor(done * items.length)));
+    if (index !== shown) { shown = index; open(items[index]); }
+  }
+
+  // scroll to the middle of a panel's turn
+  function scrollToTurn(index) {
+    const top = section.getBoundingClientRect().top + window.scrollY - stuckAt();
+    window.scrollTo({ top: top + ((index + 0.5) / items.length) * travel(), behavior: "smooth" });
+  }
+
+  items.forEach((item, index) => {
     const tab = item.querySelector(".ol-fan__tab");
-    tab.addEventListener("click", () => open(item));
-    tab.addEventListener("focus", () => open(item));
-    item.addEventListener("mouseenter", () => { if (canHover.matches) open(item); });
+    tab.addEventListener("click", () => (scrolly.matches ? scrollToTurn(index) : open(item)));
+    // tabbing along with the keyboard
+    tab.addEventListener("keyup", (event) => { if (event.key === "Tab") (scrolly.matches ? scrollToTurn(index) : open(item)); });
   });
 
-  window.addEventListener("resize", measure);
-  measure();
+  function setMode() {
+    section.classList.toggle("is-scrolly", scrolly.matches);
+    shown = -1;
+    measure();
+    if (scrolly.matches) follow();
+  }
+
+  let ticking = false;
+  window.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; follow(); });
+  }, { passive: true });
+  window.addEventListener("resize", () => { measure(); follow(); });
+  scrolly.addEventListener("change", setMode);
+
   section.classList.add("is-live");
   open(items[0]);
+  setMode();
 })();

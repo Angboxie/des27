@@ -294,6 +294,18 @@
   border-radius: 0.55em;
 }
 
+/* the second, outlined button ("About the event") reads white on the blue */
+.hm-featured .ev-btn:not(.ev-btn--lime) {
+  padding-inline: 1.5em;
+  color: var(--des-white);
+  border-color: var(--des-white);
+}
+
+.hm-featured .ev-btn:not(.ev-btn--lime):hover,
+.hm-featured .ev-btn:not(.ev-btn--lime):focus-visible {
+  color: var(--des-blue);
+}
+
 /* Cut-out picture sitting on the bottom-left of the band */
 .hm-featured__art {
   position: absolute;
