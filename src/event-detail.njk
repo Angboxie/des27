@@ -54,10 +54,13 @@ eleventyComputed:
       {% if not isPast %}
         <div class="ed-actions reveal" style="--delay: 420ms">
           {% if reg.status == "open" and reg.url %}
-            <a class="ev-btn ed-btn--lime" data-magnetic href="{{ reg.url }}" target="_blank" rel="noopener">
+            {# "signupUrl" is the event's own sign-up page on this site; otherwise "url" is an outside form #}
+            {% set registerUrl = reg.signupUrl or reg.url %}
+            <a class="ev-btn ed-btn--lime" data-magnetic href="{{ registerUrl }}"{% if registerUrl.startsWith("http") %} target="_blank" rel="noopener"{% endif %}>
               Register now
               <svg class="ev-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg>
             </a>
+            {% if reg.signupUrl and reg.url %}<a class="ev-btn" href="{{ reg.url }}">About the event</a>{% endif %}
           {% elif reg.status == "open" %}
             <span class="ev-btn ed-btn--lime is-disabled" aria-disabled="true">Registration link soon</span>
           {% endif %}

@@ -46,6 +46,82 @@ if ("IntersectionObserver" in window && !reduceMotion) {
 }
 
 
+/* Joined lines
+   The lime curve on a blue band carries on as the blue line in the section
+   below it: <svg data-join=".selector-of-the-next-line">. The two are laid out
+   separately, so they are brought together here. If the lime curve leaves the
+   band to the left of the blue line's start, it is slid right to meet it; if
+   it leaves to the right, the blue line's start is moved over instead. Either
+   way the blue line sets off in the lime curve's direction, then bends back
+   into its own shape. The lime curve keeps its shape. */
+
+const joined = Array.from(document.querySelectorAll("svg[data-join]"));
+if (joined.length) {
+  // a point on a path (0 = its start, 1 = its end) as it sits on screen
+  const onScreen = (path, at) => {
+    const matrix = path.getScreenCTM();
+    const p = path.getPointAtLength(path.getTotalLength() * at);
+    return { x: matrix.a * p.x + matrix.c * p.y + matrix.e, y: matrix.b * p.x + matrix.d * p.y + matrix.f };
+  };
+  // "M x y C x1 y1 ..." : the blue line's starting point and its first handle
+  const opening = /^\s*M\s*(-?[\d.]+)[\s,]+(-?[\d.]+)\s*C\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/;
+
+  const joinLines = () => joined.forEach((svg) => {
+    const lime = svg.querySelector("path");
+    const blue = document.querySelector(svg.dataset.join + " path");
+    if (!lime || !blue) return;
+    if (!blue.dataset.d) blue.dataset.d = blue.getAttribute("d");
+    blue.setAttribute("d", blue.dataset.d); // as written, until we know better
+    svg.style.translate = "";
+
+    const written = blue.dataset.d.match(opening);
+    if (!written || !blue.getClientRects().length) return; // hidden on phones
+
+    // where the lime curve crosses the band's bottom edge, and its heading there
+    const edge = svg.parentElement.getBoundingClientRect().bottom;
+    let at = 0.6;
+    for (let i = 601; i <= 1000; i++) {
+      if (Math.abs(onScreen(lime, i / 1000).y - edge) < Math.abs(onScreen(lime, at).y - edge)) at = i / 1000;
+    }
+    const leave = onScreen(lime, at);
+    const before = onScreen(lime, at - 0.02);
+    if (Math.abs(leave.y - edge) > 30 || leave.y <= before.y) return;
+
+    // where the blue line starts as written; slide the lime curve right to it
+    let begin = 0;
+    for (let i = 1; i <= 150; i++) {
+      if (Math.abs(onScreen(blue, i / 1000).y - edge) < Math.abs(onScreen(blue, begin).y - edge)) begin = i / 1000;
+    }
+    const slide = onScreen(blue, begin).x - leave.x;
+    if (slide > 0) {
+      svg.style.translate = slide.toFixed(1) + "px 0";
+      leave.x += slide;
+      before.x += slide;
+    }
+    const length = Math.hypot(leave.x - before.x, leave.y - before.y);
+    const heading = { x: (leave.x - before.x) / length, y: (leave.y - before.y) / length };
+
+    // the same point in the blue line's own units (it is scaled, never skewed)
+    const matrix = blue.getScreenCTM();
+    const x = (leave.x - matrix.e) / matrix.a;
+    const y = (leave.y - matrix.f) / matrix.d;
+    const [, startX, startY, handleX, handleY] = written.map(Number);
+    const reach = Math.hypot(handleX - startX, handleY - startY); // keep the handle as long as it was
+
+    // start a touch before the edge so there is never a gap
+    const d = "M" + (x - heading.x * 3).toFixed(1) + " " + (y - heading.y * 3).toFixed(1) +
+      "C" + (x + heading.x * reach).toFixed(1) + " " + (y + heading.y * reach).toFixed(1) +
+      blue.dataset.d.slice(written[0].length);
+    blue.setAttribute("d", d);
+  });
+
+  joinLines();
+  window.addEventListener("resize", joinLines);
+  window.addEventListener("load", joinLines);
+  if (document.fonts) document.fonts.ready.then(joinLines);
+}
+
+
 /* Scroll-linked motion */
 
 if (!reduceMotion) {
@@ -71,7 +147,7 @@ if (!reduceMotion) {
       ...find("[data-lag]", (el) => ({ type: "lag", amount: parseFloat(el.dataset.lag) })),
       ...find("[data-speed]", (el) => ({ type: "speed", amount: parseFloat(el.dataset.speed) })),
       ...find("[data-x]", (el) => ({ type: "x", amount: parseFloat(el.dataset.x) })),
-      ...find(".draw-line", () => ({ type: "draw" })),
+      ...find(".draw-line", (el) => ({ type: "draw", joined: el.hasAttribute("data-join") })),
       ...find("[data-archive-stack]", () => ({ type: "fan" })),
       ...find(".ev-featured__media", () => ({ type: "photo" })),
     ];
@@ -108,7 +184,11 @@ if (!reduceMotion) {
           style.setProperty("--tx", `${(centre * item.amount).toFixed(1)}px`);
           break;
         case "draw":
-          style.setProperty("--draw", enter.toFixed(3));
+          // a line that hands over to the next section's line (data-join) is
+          // finished by the time the bottom of its band scrolls into view
+          style.setProperty("--draw", (item.joined
+            ? clamp((h - (item.top - y)) / Math.min(h * 0.85, item.height), 0, 1)
+            : enter).toFixed(3));
           break;
         case "fan":
           style.setProperty("--fan", (0.35 + enter * 0.75).toFixed(3));

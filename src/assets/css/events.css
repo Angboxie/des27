@@ -238,6 +238,7 @@
 .ev-featured__curve {
   position: absolute;
   z-index: -1;
+  overflow: visible; /* the band crops it, not its own box, so it always reaches the band's edge */
   right: 0;
   bottom: 0;
   width: clamp(10rem, 24vw, 22rem);
@@ -448,6 +449,30 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1rem;
+}
+
+/* The main buttons on the blue bands (home, Events, an event's page, OPEN CITY)
+   share one look: bigger, rounder, and an ink outline on the lime one. */
+.ev-featured__actions .ev-btn,
+.ol-hero__actions .ev-btn,
+.ed-actions .ev-btn {
+  padding: 1em 1.9em;
+  font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+  border-radius: 0.55em;
+}
+
+.ev-featured__actions .ev-btn--lime,
+.ed-actions .ed-btn--lime {
+  color: var(--des-ink);
+  border-color: var(--des-ink);
+}
+
+.ev-featured__actions .ev-btn--lime:hover,
+.ev-featured__actions .ev-btn--lime:focus-visible,
+.ed-actions .ed-btn--lime:hover,
+.ed-actions .ed-btn--lime:focus-visible {
+  color: var(--des-blue);
+  border-color: var(--des-white);
 }
 
 .ev-featured__date {

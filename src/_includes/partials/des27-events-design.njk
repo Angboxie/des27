@@ -14,7 +14,7 @@
 <section class="ev-featured" data-cursor="light" aria-labelledby="featured-title">
   <div class="ev-featured__glow" aria-hidden="true"></div>
 
-  <svg class="ev-featured__curve draw-line" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <svg class="ev-featured__curve draw-line" data-join=".ev-upcoming__line" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path pathLength="1" d="M400 20 C 250 40, 150 120, 120 260 C 105 330, 70 380, 10 420" />
   </svg>
 
@@ -54,7 +54,8 @@
 {# ---------- Upcoming ---------- #}
 <section class="ev-upcoming" aria-labelledby="upcoming-title">
   <svg class="ev-upcoming__line draw-line" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <path pathLength="1" d="M1090 -10 C 1060 120, 980 170, 880 200 C 720 250, 560 210, 420 170" />
+    {# ends behind the first card, so no loose end shows to its left #}
+    <path pathLength="1" d="M1090 -10 C 1060 120, 980 170, 880 200 C 800 225, 720 227.5, 642 219" />
   </svg>
   <svg class="ev-upcoming__swoosh" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path pathLength="1" d="M-40 260 C 200 160, 380 180, 520 250" />
