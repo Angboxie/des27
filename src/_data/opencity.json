@@ -36,6 +36,95 @@
   "eventId": "open-city-2027",
   "registerUrl": "/open-city/register/",
   "opensShort": "Registration opens 27 Nov",
+  "mentors": {
+    "_note": "Mentors shown near the top of /open-city/, grouped by category id. Photos are 480px squares in assets/images/open-city/mentors/.",
+    "architecture": [
+      {
+        "name": "Liam Blanc",
+        "role": "Architect, Billard Leece Partnership",
+        "photo": "/assets/images/open-city/mentors/liam-blanc.jpg",
+        "bio": [
+          "Liam Blanc is a Melbourne-based architect at Billard Leece Partnership (BLP) who worked on the New Footscray Hospital.",
+          "While studying at the University of Melbourne, he took part in an MVRDV-led Venice Studio exploring how neighbourhood squares could better support play and everyday gathering.",
+          "A former Design Student Society member, Liam returned for DES Industry Night to share what working in practice is like. As an OPEN CITY mentor, he brings experience in public architecture and a genuine interest in helping students take their first steps into the profession."
+        ]
+      },
+      {
+        "name": "Junjie Zhang",
+        "role": "Education Fellow, University of Melbourne",
+        "photo": "/assets/images/open-city/mentors/junjie-zhang.jpg",
+        "bio": [
+          "Junjie Zhang is an architectural practitioner and Education Fellow in Architectural Design at the University of Melbourne.",
+          "Junjie teaches design studios and brings experience delivering residential projects at a range of scales, from early concepts through documentation and completion. Junjie’s work explores how digital design tools and sustainability can inform decisions about space and materials.",
+          "As an OPEN CITY mentor, Junjie brings a perspective grounded in both teaching and practice, helping students develop their ideas into proposals that respond to the site and the people who use it."
+        ]
+      },
+      {
+        "name": "Georgia McCole",
+        "role": "Graduate of Architecture, Sibling Architecture",
+        "photo": "/assets/images/open-city/mentors/georgia-mccole.jpg",
+        "bio": [
+          "Georgia McCole is a Graduate of Architecture at Sibling Architecture and an Education Fellow.",
+          "She completed her Master of Architecture with distinction at RMIT University and has worked at Kosloff Architecture and on public art projects in Australia and internationally.",
+          "As an OPEN CITY mentor, Georgia brings experience from architectural practice, teaching and public art to help students think through how their proposals could make public spaces easier to navigate and more welcoming to use."
+        ]
+      }
+    ],
+    "uiux": [
+      {
+        "name": "Matthew Sidji",
+        "role": "PhD candidate, University of Melbourne",
+        "photo": "/assets/images/open-city/mentors/matthew-sidji.jpg",
+        "bio": [
+          "Matthew Sidji is a PhD candidate and Ingenium Scholarship recipient at the University of Melbourne, where he researches how people and AI work together in cooperative games.",
+          "His work uses games like Hanabi and Codenames to explore how teammates communicate and how AI assistants shape the way people play. Matthew also tutors game design, user experience and interaction design.",
+          "As an OPEN CITY mentor, he brings a research perspective to help students test their assumptions and design digital experiences around how people actually use them."
+        ]
+      },
+      {
+        "name": "Kristie Hui",
+        "role": "Senior Product Designer, NAB",
+        "photo": "/assets/images/open-city/mentors/kristie-hui.jpg",
+        "bio": [
+          "Kristie Hui is a Senior Product Designer at NAB with a background in software engineering and user experience design.",
+          "She began her career at nbn Australia, where she moved from software engineering into UX design before joining NAB as a product designer.",
+          "As an OPEN CITY mentor, Kristie brings both a design and engineering perspective to help entrants think through how their ideas could work in practice and make digital services easier for people to use."
+        ]
+      },
+      {
+        "name": "Shan Ye Liew",
+        "role": "User Experience Designer, Cotton On Group",
+        "photo": "/assets/images/open-city/mentors/shan-ye-liew.jpg",
+        "bio": [
+          "Shan Ye Liew is a User Experience Designer at Cotton On Group, where he shapes multi-brand digital experiences that balance user needs with technical feasibility.",
+          "A University of Melbourne graduate with a double major in UX Design and Computing, he previously served as UX Lead at a student startup and interned as a UI/UX Designer at AirAsia across airline and enterprise products.",
+          "Deeply curious about people and motivated by creating experiences that make life easier, clearer, and more joyful, Shan Ye stays active in the wider design community by speaking on panels and volunteering at design events and conferences. Having competed in and won multiple hackathons, product-thons, and design sprints himself, he loves sharing his experience on rapid problem framing, design iteration, and pitching viable prototypes."
+        ]
+      }
+    ],
+    "graphic": [
+      {
+        "name": "Dr Karen Ann Donnachie",
+        "role": "Electronic artist, designer and educator",
+        "photo": "/assets/images/open-city/mentors/karen-ann-donnachie.jpg",
+        "bio": [
+          "Dr Karen Ann Donnachie is an electronic artist, designer and educator whose practice spans photography, experimental publishing and robotic art. She has taught at RMIT University and the Victorian College of the Arts.",
+          "In 2024, she and collaborator Andy Simionato won the Tokyo Type Directors Club Grand Prize for A Jagged Orbit, a drawing machine that traces imagined orbital paths onto fashion magazine covers.",
+          "As an OPEN CITY mentor, Karen Ann brings a perspective shaped by working across print, digital and interactive media, encouraging entrants to explore how the format they choose shapes who can engage with their work."
+        ]
+      },
+      {
+        "name": "Josh McGregor",
+        "role": "Creative Director, FutureBrand",
+        "photo": "/assets/images/open-city/mentors/josh-mcgregor.jpg",
+        "bio": [
+          "Josh McGregor is Creative Director at FutureBrand in Melbourne, with more than two decades of experience in design and branding.",
+          "He began his career at Interbrand and went on to work with Lippincott, Heavenly and Lambie-Nairn in London.",
+          "As an OPEN CITY mentor, Josh brings a brand designer’s eye to the Graphic Design category, helping entrants clarify what they want to say, who they want to reach and how to carry one strong idea across a campaign, visual identity or wayfinding system."
+        ]
+      }
+    ]
+  },
   "landing": {
     "_note": "Wording for the public OPEN CITY page (/open-city/). Dates, eligibility and prizes come from the OPEN CITY entry in events.json.",
     "intro": [
