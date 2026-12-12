@@ -684,127 +684,340 @@
   .ol-prizes__inner { grid-template-columns: 1fr; }
 }
 
-/* ---------- Mentors ---------- */
+/* ---------- Mentors ----------
+   Eight tall photo panels side by side. One is open at a time, showing the
+   bio; the rest are slivers with the name running up them. The row's height
+   comes from the window, so the section fits on one screen. */
 
-.ol-mentors__lead {
-  max-width: 38em;
-  margin: 0;
-  font-size: clamp(1rem, 1.4vw, 1.2rem);
-  line-height: 1.5;
+.ol-mentors {
+  padding-block: clamp(2rem, 6vh, 4.5rem);
 }
 
-/* one row per category: its name on the left, its mentors beside it */
-.ol-mentors__group {
-  display: grid;
-  grid-template-columns: minmax(9rem, 1fr) 4fr;
-  gap: clamp(1rem, 3vw, 2.5rem);
-  margin-top: clamp(1.75rem, 3.5vw, 3rem);
-  padding-top: clamp(1.25rem, 2.5vw, 2rem);
-  border-top: 2px solid var(--des-blue);
+.ol-mentors__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 3rem;
 }
 
-.ol-mentors__cat {
+.ol-mentors__title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: var(--display-weight);
-  font-size: clamp(1.4rem, 2.3vw, 2rem);
-  line-height: 1;
+  font-size: clamp(2.2rem, min(8vh, 9vw), 4.75rem);
+  line-height: 0.95;
   text-transform: uppercase;
 }
 
-.ol-mentors__cat .script {
-  display: block;
-  font-size: 2.2em;
-  line-height: 0.9;
+.ol-mentors__title .script {
+  font-size: 0.8em;
   color: var(--des-blue);
-  text-transform: none;
 }
 
-.ol-mentors {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(1rem, 2vw, 1.75rem);
-  margin: 0;
+.ol-mentors__lead {
+  max-width: 26em;
+  margin: 0 0 0.4rem;
+  font-size: clamp(0.9rem, 1.1vw, 1.05rem);
+  line-height: 1.45;
+}
+
+/* --- the row of panels --- */
+
+.ol-fan {
+  --open: 10;                                 /* how many slivers wide the open panel is */
+  --tall: clamp(21rem, 62vh, 34rem);
+  display: flex;
+  gap: clamp(0.3rem, 0.6vw, 0.6rem);
+  height: var(--tall);
+  margin: clamp(1.1rem, 3.5vh, 2.25rem) 0 0;
   padding: 0;
   list-style: none;
+  counter-reset: mentor;
 }
 
-.ol-mentor {
-  padding: clamp(1rem, 1.8vw, 1.5rem);
-  background: var(--des-cream);
-  border-radius: 1rem;
+.ol-fan__item {
+  counter-increment: mentor;
+  --panel: var(--des-blue-surface);
+  --panel-ink: var(--des-on-blue);
+  --panel-pop: var(--des-lime);
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--panel);
+  background-blend-mode: soft-light, normal;
+  border-radius: clamp(0.7rem, 1.1vw, 1.1rem);
+  transition: flex-grow 0.7s var(--ease-out);
 }
 
-.ol-mentor__photo {
-  display: block;
-  width: clamp(6.5rem, 11vw, 9rem);
+/* the middle category is lime, as on the category cards */
+.ol-fan__item--uiux {
+  --panel: var(--des-lime);
+  --panel-ink: var(--des-ink);
+  --panel-pop: var(--des-blue-deep);
+}
+
+/* and the third is ink, so each category has its own colour */
+.ol-fan__item--graphic {
+  --panel: var(--des-ink);
+  --panel-ink: var(--des-white);
+  --panel-pop: var(--des-lime);
+}
+
+.ol-fan__item.is-open {
+  flex-grow: var(--open);
+}
+
+/* --- the photo: a sliver when closed, the left third when open --- */
+
+.ol-fan__tab {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  font: inherit;
+  color: var(--panel-ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: flex-basis 0.7s var(--ease-out);
+}
+
+.ol-fan__item.is-open .ol-fan__tab {
+  flex-basis: 30%;
+  cursor: default;
+}
+
+/* one round photo: small at the top of a closed panel, large on the open one */
+.ol-fan__face {
+  position: absolute;
+  top: clamp(2.6rem, 6.5vh, 3.25rem);
+  left: 50%;
+  width: min(100% - 0.9rem, 4.75rem);
   height: auto;
   aspect-ratio: 1;
-  margin-bottom: 1rem;
   object-fit: cover;
-  border: 3px solid var(--des-blue);
+  translate: -50% 0;
+  border: 2px solid var(--panel-pop);
   border-radius: 50%;
+  transition: width 0.7s var(--ease-out), top 0.7s var(--ease-out), scale 0.5s var(--ease-out);
 }
 
-/* the middle category picks up the lime, like the category cards below */
-.ol-mentors__group--uiux .ol-mentor__photo {
-  border-color: var(--des-ink);
-  box-shadow: 0.35rem 0.35rem 0 var(--des-lime);
+.ol-fan__item:not(.is-open) .ol-fan__tab:hover .ol-fan__face,
+.ol-fan__item:not(.is-open) .ol-fan__tab:focus-visible .ol-fan__face {
+  scale: 1.08;
 }
 
-.ol-mentor h4 {
-  margin: 0 0 0.25rem;
-  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
-  line-height: 1.15;
+.ol-fan__item.is-open .ol-fan__face {
+  top: clamp(1.25rem, 4vh, 2.25rem);
+  width: min(100% - 1.5rem, 13rem);
+  border-width: 3px;
 }
 
-.ol-mentor__role {
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--des-blue-deep);
+.ol-fan__num::before {
+  content: counter(mentor, decimal-leading-zero);
 }
 
-.ol-mentor summary {
-  display: inline-block;
-  margin-top: 0.85rem;
-  font-size: 0.8rem;
-  font-weight: 600;
+.ol-fan__num {
+  position: absolute;
+  top: 0.9rem;
+  left: 50%;
+  z-index: 1;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+  letter-spacing: 0.06em;
+  color: var(--panel-pop);
+  transition: opacity 0.3s;
+}
+
+/* the name, running up the sliver */
+.ol-fan__name {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 1;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(1.15rem, 1.9vw, 1.7rem);
+  line-height: 1;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  list-style: none;
-  cursor: pointer;
-  border-bottom: 2px solid var(--des-blue);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  transition: opacity 0.3s;
 }
 
-.ol-mentor summary::-webkit-details-marker { display: none; }
-.ol-mentor summary::after { content: " +"; color: var(--des-blue); }
-.ol-mentor details[open] summary::after { content: " \2212"; }
-
-.ol-mentor details p {
-  margin: 0.75rem 0 0;
-  font-size: 0.95rem;
-  line-height: 1.55;
+.ol-fan__item.is-open .ol-fan__num,
+.ol-fan__item.is-open .ol-fan__name {
+  opacity: 0;
 }
+
+/* --- the bio --- */
+
+.ol-fan__body {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--panel-ink);
+}
+
+/* a fixed width, so the words don't re-wrap while the panel slides open */
+.ol-fan__text {
+  box-sizing: border-box;
+  width: var(--text-w, 26rem);
+  height: 100%;
+  padding: clamp(1rem, 1.8vw, 1.6rem) clamp(1rem, 2.2vw, 2rem);
+  overflow-y: auto;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.ol-fan__item.is-open .ol-fan__text {
+  opacity: 1;
+  transition: opacity 0.5s 0.3s;
+}
+
+.ol-fan__tag {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin: 0 0 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--panel-pop);
+}
+
+.ol-fan__tag .script {
+  font-size: 2.1em;
+  line-height: 0.8;
+}
+
+.ol-fan__text h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(2rem, min(6.5vh, 3.8vw), 3.5rem);
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.ol-fan__text p {
+  margin: 0.65em 0 0;
+  font-size: clamp(0.78rem, min(1.65vh, 1vw), 0.92rem);
+  line-height: 1.5;
+}
+
+.ol-fan__text .ol-fan__role {
+  margin: 0.5rem 0 1rem;
+  padding-bottom: 0.9rem;
+  font-size: clamp(0.72rem, 0.9vw, 0.82rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--panel-pop);
+  border-bottom: 2px solid currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ol-fan__item, .ol-fan__tab, .ol-fan__tab img, .ol-fan__text { transition: none !important; }
+}
+
+/* --- no script: nothing can open, so every mentor is laid out in full --- */
+
+.ol-mentors:not(.is-live) .ol-fan {
+  flex-direction: column;
+  height: auto;
+  gap: 1rem;
+}
+
+.ol-mentors:not(.is-live) .ol-fan__tab { flex-basis: 30%; min-height: 13rem; cursor: default; }
+.ol-mentors:not(.is-live) .ol-fan__face { top: 1.25rem; width: min(100% - 1.5rem, 11rem); }
+.ol-mentors:not(.is-live) .ol-fan__num,
+.ol-mentors:not(.is-live) .ol-fan__name { display: none; }
+.ol-mentors:not(.is-live) .ol-fan__text { width: auto; opacity: 1; }
+
+/* --- tablets and phones: the panels stack, and open downwards --- */
 
 @media (max-width: 59.99em) {
-  .ol-mentors__group { grid-template-columns: 1fr; }
-  .ol-mentors__cat .script { display: inline; margin-right: 0.3em; font-size: 1.4em; }
-}
-
-@media (max-width: 47.99em) {
-  .ol-mentors { grid-template-columns: 1fr; }
-  /* photo beside the name, so eight people don't make the page endless */
-  .ol-mentor {
-    display: grid;
-    grid-template-columns: 4.5rem 1fr;
-    column-gap: 1rem;
-    align-items: center;
+  .ol-mentors.is-live .ol-fan {
+    flex-direction: column;
+    height: auto;
+    gap: 0.4rem;
   }
-  .ol-mentor__photo { grid-row: span 2; width: 4.5rem; margin: 0; }
-  .ol-mentor h4 { align-self: end; }
-  .ol-mentor__role { align-self: start; }
-  .ol-mentor details { grid-column: 1 / -1; }
+
+  .ol-mentors.is-live .ol-fan__item {
+    flex: none;
+    flex-direction: column;
+  }
+
+  /* closed: a bar with a strip of the photo and the name along it */
+  .ol-mentors.is-live .ol-fan__tab {
+    flex: none;
+    height: 3.6rem;
+    transition: height 0.6s var(--ease-out);
+  }
+
+  .ol-mentors.is-live .ol-fan__face {
+    top: 50%;
+    left: 0.6rem;
+    width: 2.6rem;
+    translate: 0 -50%;
+  }
+
+  .ol-mentors.is-live .ol-fan__num {
+    top: 50%;
+    left: auto;
+    right: 1rem;
+    translate: 0 -50%;
+  }
+
+  .ol-mentors.is-live .ol-fan__name {
+    left: 3.9rem;
+    bottom: 50%;
+    translate: 0 50%;
+    font-size: 1.35rem;
+    writing-mode: horizontal-tb;
+    rotate: none;
+  }
+
+  .ol-mentors.is-live .ol-fan__item.is-open .ol-fan__tab {
+    height: 8.5rem;
+  }
+
+  .ol-mentors.is-live .ol-fan__item.is-open .ol-fan__face {
+    top: 50%;
+    left: 1rem;
+    width: 6.5rem;
+  }
+
+  /* the bio opens underneath */
+  .ol-mentors.is-live .ol-fan__body {
+    display: grid;
+    grid-template-rows: 0fr;
+    flex: none;
+    transition: grid-template-rows 0.6s var(--ease-out);
+  }
+
+  .ol-mentors.is-live .ol-fan__item.is-open .ol-fan__body { grid-template-rows: 1fr; }
+
+  .ol-mentors.is-live .ol-fan__text {
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding-block: 0;
+    overflow: hidden;
+  }
+
+  .ol-mentors.is-live .ol-fan__item.is-open .ol-fan__text { padding-block: 1.1rem 1.25rem; }
+  .ol-fan__text p { font-size: 0.9rem; }
+  .ol-fan__text h3 { font-size: 2.1rem; }
 }

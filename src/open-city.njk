@@ -48,6 +48,7 @@ scripts:
       <div class="ol-hero__actions reveal" style="--delay: 420ms">
         {{ registerButton() }}
         <a class="ev-btn" href="#brief">The brief</a>
+        <a class="ev-btn" href="#mentors">Meet the mentors</a>
       </div>
       <ul class="ol-stats reveal" style="--delay: 520ms">
         {% for stat in page_.heroStats %}
@@ -152,32 +153,39 @@ scripts:
 </section>
 
 {# ---------- Mentors ---------- #}
-{# People and wording: _data/opencity.json (mentors), grouped by category #}
-<section class="ed-section" id="mentors" aria-labelledby="mentors-title">
+{# Eight tall panels side by side, each with a small round photo and the name. The one you point at (or tap) opens
+   out to show the bio and the others close to slivers, so the whole section
+   stays on one screen (assets/js/open-city/landing.js). Without JavaScript
+   every mentor is simply listed. People and wording: _data/opencity.json (mentors). #}
+<section class="ed-section ol-mentors" id="mentors" aria-labelledby="mentors-title" data-mentors>
   <div class="des-container">
-    <h2 id="mentors-title" class="ev-heading reveal">
-      <span class="ev-heading__big">Meet the</span>
-      <span class="ev-heading__script script">Mentors</span>
-    </h2>
-    <p class="ol-mentors__lead reveal" style="--delay: 100ms">Eight people from practice, industry and research, here to guide entrants in each category.</p>
-    {% for cat in opencity.categories %}
-      <div class="ol-mentors__group ol-mentors__group--{{ cat.id }} reveal">
-        <h3 class="ol-mentors__cat"><span class="script" aria-hidden="true">{{ "ABC"[loop.index0] }}</span>{{ cat.label }}</h3>
-        <ul class="ol-mentors">
-          {% for person in opencity.mentors[cat.id] %}
-            <li class="ol-mentor">
-              <img class="ol-mentor__photo" src="{{ person.photo }}" alt="" width="480" height="480" loading="lazy">
-              <h4>{{ person.name }}</h4>
-              <p class="ol-mentor__role">{{ person.role }}</p>
-              <details>
-                <summary>Read bio<span class="visually-hidden">: {{ person.name }}</span></summary>
+    <div class="ol-mentors__top">
+      <h2 id="mentors-title" class="ol-mentors__title reveal">Meet the <span class="script">Mentors</span></h2>
+      <p class="ol-mentors__lead reveal" style="--delay: 100ms">Eight people from practice, industry and research, here to guide entrants in each category.</p>
+    </div>
+
+    <ul class="ol-fan reveal" style="--delay: 160ms">
+      {% for cat in opencity.categories %}
+        {% set letter = "ABC"[loop.index0] %}
+        {% for person in opencity.mentors[cat.id] %}
+          <li class="ol-fan__item ol-fan__item--{{ cat.id }}" data-mentor>
+            <button class="ol-fan__tab" type="button" aria-expanded="false" aria-controls="mentor-{{ cat.id }}-{{ loop.index }}">
+              <img class="ol-fan__face" src="{{ person.photo }}" alt="" width="800" height="800" loading="lazy">
+              <span class="ol-fan__num" aria-hidden="true"></span>
+              <span class="ol-fan__name">{{ person.name | replace("Dr ", "") }}</span>
+            </button>
+            <div class="ol-fan__body" id="mentor-{{ cat.id }}-{{ loop.index }}">
+              <div class="ol-fan__text">
+                <p class="ol-fan__tag"><span class="script" aria-hidden="true">{{ letter }}</span> {{ cat.label }}</p>
+                <h3>{{ person.name }}</h3>
+                <p class="ol-fan__role">{{ person.role }}</p>
                 {% for para in person.bio %}<p>{{ para }}</p>{% endfor %}
-              </details>
-            </li>
-          {% endfor %}
-        </ul>
-      </div>
-    {% endfor %}
+              </div>
+            </div>
+          </li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
   </div>
 </section>
 
