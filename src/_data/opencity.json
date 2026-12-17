@@ -129,7 +129,7 @@
     "_note": "Wording for the public OPEN CITY page (/open-city/). Dates, eligibility and prizes come from the OPEN CITY entry in events.json.",
     "intro": [
       "OPEN CITY is the Design Student Society's flagship competition, and the biggest design student competition in Australia: one shared challenge facing Melbourne, taken on by students from three design disciplines over the summer break.",
-      "Enter on your own or in a team of up to three. Twelve finalists present at the final exhibition and awards in March 2027, with $3,500 in cash prizes to be won."
+      "Enter on your own or in a team of up to three. Twelve finalists present at the final exhibition and awards on 9 April 2027, with $3,500 in cash prizes to be won."
     ],
     "facts": [
       {
@@ -141,8 +141,8 @@
         "label": "People per entry"
       },
       {
-        "big": "March",
-        "label": "Final exhibition, date TBC"
+        "big": "9 April",
+        "label": "Final exhibition and awards"
       }
     ],
     "locked": "The full brief and each category brief are published here on 27 November 2026, free for everyone to read.",
@@ -241,8 +241,8 @@
         }
       ],
       "extras": [
-        "Industry prizes, including studio tours and portfolio reviews",
-        "Lived Experience Award (commendation)",
+        "Potential industry prizes, including studio tours and portfolio reviews",
+        "Proposed Lived Experience Award (commendation)",
         "Digital certificates and features on DES channels for winners and finalists"
       ],
       "note": "Prize amounts are as set out in the competition brief and are subject to final confirmation by DES."
