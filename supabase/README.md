@@ -166,6 +166,12 @@ entries, CSV exports, and the anonymous judging sheet.
   (On a database set up before 7 Dec 2026, run
   `migrations/20261207000000_broadcast.sql` once in the SQL editor and redeploy the
   `oc-mail` function first.)
+- **Adding a teammate to an approved team:** the leader of an approved team of two can
+  invite a third person themselves while team changes are open. The team goes back to
+  waiting until that person has paid and accepted, then is approved again. Removing a
+  member or withdrawing an approved team still goes through an organiser.
+  (On a database set up before 22 Dec 2026, run
+  `migrations/20261222000000_invite_on_approved_team.sql` once in the SQL editor first.)
 - **Team deadline:** turn off **Team changes are open**.
 - **Judging:** give judges the *judging sheet* download only. The *code key* links
   codes to teams and stays with DES.

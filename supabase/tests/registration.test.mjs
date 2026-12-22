@@ -315,7 +315,7 @@ test("the brief is locked until payment is verified", async () => {
   assert.equal((await reader.me()).settings.discord_invite, "https://discord.gg/example");
 });
 
-test("an approved team can only be changed by an organiser", async () => {
+test("an approved team can add a teammate; other changes go through an organiser", async () => {
   const [alex, olivia, james] = await trio();
   const admin = await signIn("Organiser");
   await api.sql("insert into oc_admins (email) values ($1)", [admin.email]);
@@ -325,12 +325,19 @@ test("an approved team can only be changed by an organiser", async () => {
 
   const team = await teamOf(alex);
   assert.equal(team.status, "approved");
-  await assert.rejects(alex.call("oc_team_invite", "James", james.email), /already approved/);
   await assert.rejects(alex.call("oc_team_remove_member", team.members[1].id), /already approved/);
   await assert.rejects(olivia.call("oc_leave_team"), /already approved/);
   await assert.rejects(alex.call("oc_cancel_team"), /already approved/);
 
-  // an authorised change: the organiser adds James, who still has to confirm
+  // the leader adds James: the team waits until he has confirmed, then is approved again
+  assert.equal((await alex.call("oc_team_invite", "James", james.email)).team.status, "pending_confirmation");
+  await james.call("oc_respond_invite", (await james.me()).invitations[0].id, true);
+  assert.equal((await teamOf(alex)).status, "approved");
+  await assert.rejects(alex.call("oc_team_invite", "Extra", "extra@student.example.edu"), /at most three/);
+
+  // an organiser can still change an approved team: James is removed, then added back and confirms
+  const jamesRow = (await teamOf(alex)).members.find((m) => m.email === james.email);
+  assert.equal(await admin.call("oc_admin_remove_member", jamesRow.id), "approved");
   assert.equal(await admin.call("oc_admin_add_member", team.id, "James", james.email), "pending_confirmation");
   await james.call("oc_respond_invite", (await james.me()).invitations[0].id, true);
   assert.equal((await teamOf(alex)).status, "approved");

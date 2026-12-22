@@ -727,7 +727,7 @@ begin
   perform oc_require_team_changes();
   t := oc_leader_team(uid);
   if t.solo then raise exception 'You are entered individually. Create a team to add teammates.'; end if;
-  if t.status = 'approved' then raise exception 'This team is already approved. Email DES to change its members.'; end if;
+  -- an approved team with room can still add someone: it goes back to waiting until they have paid and accepted
   if length(m_name) < 2 or length(m_name) > 120 then raise exception 'Please enter your teammate''s name.'; end if;
   if m_email = oc_email() then raise exception 'You are already in the team.'; end if;
   if (select count(*) from oc_team_members where team_id = t.id and state in ('invited', 'accepted')) >= 3 then

@@ -334,9 +334,10 @@
               </form>` : sub.link ? `<p class="oc-good">Submission lodged.</p>` : ""}
           </div>` : ""}
 
-        ${team.is_leader && !team.solo && team.status !== "approved" && open && team.members.length < 3 ? `
+        ${team.is_leader && !team.solo && open && team.members.length < 3 ? `
           <form class="oc-sub" data-form="invite">
             <h3>Invite a teammate</h3>
+            ${team.status === "approved" ? `<p class="oc-hint">Your team goes back to waiting until they have paid and accepted, then it is confirmed again.</p>` : ""}
             <div class="oc-grid">
               <label class="oc-field"><span>Their name</span><input name="name" required maxlength="120"></label>
               <label class="oc-field"><span>Their email</span><input type="email" name="email" required></label>
@@ -345,7 +346,7 @@
             <button class="oc-btn oc-btn--line" type="submit">Send invitation</button>
           </form>` : ""}
 
-        ${team.status === "approved" && !team.solo ? `<p class="oc-hint">This team is approved. To change its members, email DES at ${esc(config.contact)}.</p>` : ""}
+        ${team.status === "approved" && !team.solo ? `<p class="oc-hint">This team is approved. To remove a member or withdraw, email DES at ${esc(config.contact)}.</p>` : ""}
         ${!team.solo && team.status !== "approved" && open ? `
           <div class="oc-actions oc-actions--quiet">
             ${team.is_leader
