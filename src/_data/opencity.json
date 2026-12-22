@@ -36,6 +36,24 @@
   "eventId": "open-city-2027",
   "registerUrl": "/open-city/register/",
   "opensShort": "Registration opens 27 Nov",
+  "judges": {
+    "_note": "Judges on /open-city/, grouped by category id; a category with no judges is not shown. Photos are 480px squares in assets/images/open-city/judges/. Name and role show under the photo once filled in.",
+    "architecture": [
+      { "name": "", "role": "", "photo": "/assets/images/open-city/judges/architecture-1.jpg" },
+      { "name": "", "role": "", "photo": "/assets/images/open-city/judges/architecture-2.jpg" },
+      { "name": "", "role": "", "photo": "/assets/images/open-city/judges/architecture-3.jpg" },
+      { "name": "", "role": "", "photo": "/assets/images/open-city/judges/architecture-4.jpg" },
+      { "name": "", "role": "", "photo": "/assets/images/open-city/judges/architecture-5.jpg" }
+    ],
+    "uiux": [
+      { "name": "", "role": "", "photo": "/assets/images/open-city/judges/uiux-1.jpg" },
+      { "name": "", "role": "", "photo": "/assets/images/open-city/judges/uiux-2.jpg" }
+    ],
+    "graphic": [
+      { "name": "", "role": "", "photo": "/assets/images/open-city/judges/graphic-1.jpg" },
+      { "name": "", "role": "", "photo": "/assets/images/open-city/judges/graphic-2.jpg" }
+    ]
+  },
   "mentors": {
     "_note": "Mentors on /open-city/, grouped by category id. Photos are 800px squares in assets/images/open-city/mentors/.",
     "architecture": [

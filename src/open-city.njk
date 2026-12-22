@@ -192,6 +192,35 @@ scripts:
   </div>
 </section>
 
+{# ---------- Judges ---------- #}
+{# A small strip under the mentors: square black-and-white portraits with a
+   name and role, grouped by category. Deliberately quieter than the mentors.
+   People: _data/opencity.json (judges). #}
+<section class="ol-judges" id="judges" aria-labelledby="judges-title">
+  <div class="des-container ol-judges__in">
+    <h2 id="judges-title" class="ol-judges__title reveal">The <span class="script">Judges</span></h2>
+    <div class="ol-judges__groups">
+      {% for cat in opencity.categories %}
+        {% set people = opencity.judges[cat.id] %}
+        {% if people and people.length %}
+          <div class="ol-judges__group reveal">
+            <h3 class="ol-judges__cat">{{ cat.label }}</h3>
+            <ul class="ol-judges__list">
+              {% for person in people %}
+                <li>
+                  <img src="{{ person.photo }}" alt="" width="480" height="480" loading="lazy">
+                  {% if person.name %}<p class="ol-judges__name">{{ person.name }}</p>{% endif %}
+                  {% if person.role %}<p class="ol-judges__role">{{ person.role }}</p>{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
 {# ---------- How it works ---------- #}
 <section class="ed-section ed-section--cream" id="how" aria-labelledby="how-title">
   <div class="des-container">

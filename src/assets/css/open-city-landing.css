@@ -1084,3 +1084,88 @@
   .ol-fan__text p { font-size: 0.9rem; }
   .ol-fan__text h3 { font-size: 2.1rem; }
 }
+
+/* ---------- Judges ----------
+   A quiet strip under the mentors: a small heading, then one row of small
+   square black-and-white portraits, grouped by category. */
+
+.ol-judges {
+  padding-block: clamp(1.75rem, 3.5vw, 3rem);
+  background: var(--des-white);
+  border-top: 1px solid var(--des-grey);
+}
+
+.ol-judges__in {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.ol-judges__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.ol-judges__title .script {
+  font-size: 0.8em;
+  color: var(--des-blue);
+}
+
+.ol-judges__groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.ol-judges__cat {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--des-blue);
+}
+
+.ol-judges__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem clamp(0.6rem, 1vw, 0.9rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ol-judges__list li {
+  width: clamp(5.5rem, 8.5vw, 6.9rem);
+}
+
+.ol-judges__list img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
+}
+
+.ol-judges__name {
+  margin: 0.55rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ol-judges__role {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #555;
+}
+
+@media (max-width: 700px) {
+  .ol-judges__list li { width: calc((100vw - 2 * var(--des-gutter) - 2 * 0.6rem) / 3); max-width: 7rem; }
+}
