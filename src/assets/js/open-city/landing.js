@@ -121,3 +121,36 @@
   open(items[0]);
   setMode();
 })();
+
+// OPEN CITY page: the judges. Tapping a card shows that judge's bio in the
+// panel under the row. Without this script every bio is listed.
+(function () {
+  const section = document.querySelector("[data-judges]");
+  if (!section) return;
+  const cards = Array.from(section.querySelectorAll(".ol-jury__card"));
+  const bios = Array.from(section.querySelectorAll(".ol-jury__bio"));
+  if (!cards.length || cards.length !== bios.length) return;
+
+  function open(index) {
+    cards.forEach((card, i) => {
+      card.classList.toggle("is-open", i === index);
+      card.querySelector(".ol-jury__tab").setAttribute("aria-expanded", String(i === index));
+      bios[i].classList.toggle("is-open", i === index);
+    });
+  }
+
+  cards.forEach((card, index) => {
+    card.querySelector(".ol-jury__tab").addEventListener("click", () => {
+      open(index);
+      // on a phone the panel can be below the screen: bring it into view
+      const box = bios[index].getBoundingClientRect();
+      if (box.top > window.innerHeight - 80) {
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        bios[index].scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" });
+      }
+    });
+  });
+
+  section.classList.add("is-live");
+  open(0);
+})();

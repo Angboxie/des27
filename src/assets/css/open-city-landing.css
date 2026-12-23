@@ -1086,86 +1086,191 @@
 }
 
 /* ---------- Judges ----------
-   A quiet strip under the mentors: a small heading, then one row of small
-   square black-and-white portraits, grouped by category. */
+   The mentors' look (category colours, round photos, big names) as a plain
+   row of cards. Tapping a card shows that judge's role and bio in a panel
+   underneath. */
 
 .ol-judges {
-  padding-block: clamp(1.75rem, 3.5vw, 3rem);
-  background: var(--des-white);
-  border-top: 1px solid var(--des-grey);
+  padding-block: clamp(2rem, 5vw, 4.5rem);
 }
 
-.ol-judges__in {
+#judges {
+  scroll-margin-top: clamp(3.25rem, 4.6vw, 4.25rem);
+}
+
+.ol-jury {
   display: grid;
-  gap: 1.1rem;
+  grid-template-columns: repeat(8, 1fr);
+  gap: clamp(0.3rem, 0.6vw, 0.6rem);
+  margin: clamp(1.1rem, 2.5vw, 2.25rem) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: judge;
 }
 
-.ol-judges__title {
+/* cards and bio panels share the category colours */
+.ol-jury__card,
+.ol-jury__bio {
+  --panel: var(--des-blue-surface);
+  --panel-ink: var(--des-on-blue);
+  --panel-pop: var(--des-lime);
+  color: var(--panel-ink);
+  background: var(--panel);
+  background-blend-mode: soft-light, normal;
+  border-radius: clamp(0.7rem, 1.1vw, 1.1rem);
+}
+
+.ol-jury__card.ol-fan__item--uiux,
+.ol-jury__bio.ol-fan__item--uiux {
+  --panel: var(--des-lime);
+  --panel-ink: var(--des-ink);
+  --panel-pop: var(--des-blue-deep);
+}
+
+.ol-jury__card.ol-fan__item--graphic,
+.ol-jury__bio.ol-fan__item--graphic {
+  --panel: var(--des-ink);
+  --panel-ink: var(--des-white);
+  --panel-pop: var(--des-lime);
+}
+
+.ol-jury__card {
+  counter-increment: judge;
+  display: flex;
+  min-width: 0;
+  transition: translate 0.4s var(--ease-out), box-shadow 0.3s;
+}
+
+.ol-jury__tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.9rem clamp(0.7rem, 1vw, 1rem) 1.1rem;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+/* the judge whose bio is showing */
+.ol-judges.is-live .ol-jury__card.is-open {
+  translate: 0 -0.4rem;
+  box-shadow: inset 0 0 0 3px var(--panel-pop);
+}
+
+.ol-judges.is-live .ol-jury__card:not(.is-open) .ol-jury__tab:hover .ol-jury__face,
+.ol-judges.is-live .ol-jury__card:not(.is-open) .ol-jury__tab:focus-visible .ol-jury__face {
+  scale: 1.06;
+}
+
+.ol-jury__num::before {
+  content: counter(judge, decimal-leading-zero);
+}
+
+.ol-jury__num {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+  letter-spacing: 0.06em;
+  color: var(--panel-pop);
+}
+
+.ol-jury__face {
+  display: block;
+  width: min(100%, 8.5rem);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0.7rem auto 1.1rem;
+  object-fit: cover;
+  border: 2px solid var(--panel-pop);
+  border-radius: 50%;
+  transition: scale 0.5s var(--ease-out);
+}
+
+.ol-jury__card .ol-fan__tag {
+  flex-wrap: wrap;
+  gap: 0 0.5em;
+  font-size: 0.62rem;
+}
+
+.ol-jury__name {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(1.05rem, 1.5vw, 1.45rem);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+
+/* --- the bio panel --- */
+
+.ol-jury__bios {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: clamp(0.5rem, 0.9vw, 0.8rem);
+}
+
+.ol-jury__bio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(1.1rem, 2vw, 1.75rem) clamp(1.1rem, 2.4vw, 2.25rem);
+}
+
+.ol-judges.is-live .ol-jury__bio:not(.is-open) {
+  display: none;
+}
+
+.ol-jury__bio h3 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: var(--display-weight);
-  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
-  line-height: 1;
+  font-size: clamp(2rem, 3.8vw, 3.5rem);
+  line-height: 0.92;
   text-transform: uppercase;
 }
 
-.ol-judges__title .script {
-  font-size: 0.8em;
-  color: var(--des-blue);
-}
-
-.ol-judges__groups {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem clamp(1.5rem, 3vw, 2.75rem);
-}
-
-.ol-judges__cat {
-  margin: 0 0 0.75rem;
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+.ol-jury__role {
+  margin: 0.7rem 0 0;
+  padding-top: 0.8rem;
+  font-size: clamp(0.72rem, 0.9vw, 0.82rem);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--des-blue);
+  color: var(--panel-pop);
+  border-top: 2px solid currentColor;
 }
 
-.ol-judges__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem clamp(0.6rem, 1vw, 0.9rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.ol-jury__words p {
+  margin: 0 0 0.75em;
+  font-size: clamp(0.82rem, 1vw, 0.95rem);
+  line-height: 1.55;
 }
 
-.ol-judges__list li {
-  width: clamp(5.5rem, 8.5vw, 6.9rem);
+.ol-jury__words p:last-child {
+  margin-bottom: 0;
 }
 
-.ol-judges__list img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-  filter: grayscale(1) contrast(1.05);
+@media (prefers-reduced-motion: reduce) {
+  .ol-jury__card, .ol-jury__face { transition: none; }
 }
 
-.ol-judges__name {
-  margin: 0.55rem 0 0;
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.ol-judges__role {
-  margin: 0.15rem 0 0;
-  font-size: 0.78rem;
-  line-height: 1.35;
-  color: #555;
+@media (max-width: 1100px) {
+  .ol-jury { grid-template-columns: repeat(4, 1fr); }
+  .ol-jury__name { font-size: clamp(1.3rem, 3vw, 1.7rem); }
 }
 
 @media (max-width: 700px) {
-  .ol-judges__list li { width: calc((100vw - 2 * var(--des-gutter) - 2 * 0.6rem) / 3); max-width: 7rem; }
+  .ol-jury__bio { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .ol-jury { grid-template-columns: repeat(2, 1fr); }
+  .ol-jury__name { font-size: 1.5rem; }
 }

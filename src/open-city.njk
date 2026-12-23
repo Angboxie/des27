@@ -193,29 +193,46 @@ scripts:
 </section>
 
 {# ---------- Judges ---------- #}
-{# A small strip under the mentors: square black-and-white portraits with a
-   name and role, grouped by category. Deliberately quieter than the mentors.
-   People: _data/opencity.json (judges). #}
-<section class="ol-judges" id="judges" aria-labelledby="judges-title">
-  <div class="des-container ol-judges__in">
-    <h2 id="judges-title" class="ol-judges__title reveal">The <span class="script">Judges</span></h2>
-    <div class="ol-judges__groups">
+{# The mentors' look (category-coloured panels, round photos, big names) as a
+   plain row of cards. Tapping a card shows that judge's role and bio in a
+   panel underneath (assets/js/open-city/landing.js); the page never holds
+   still here. Without JavaScript every bio is simply listed.
+   People and wording: _data/opencity.json (judges). #}
+<section class="ed-section ol-judges" id="judges" aria-labelledby="judges-title" data-judges>
+  <div class="des-container">
+    <div class="ol-mentors__top">
+      <h2 id="judges-title" class="ol-mentors__title reveal">Meet the <span class="script">Judges</span></h2>
+    </div>
+    <ul class="ol-jury reveal" style="--delay: 100ms">
       {% for cat in opencity.categories %}
-        {% set people = opencity.judges[cat.id] %}
-        {% if people and people.length %}
-          <div class="ol-judges__group reveal">
-            <h3 class="ol-judges__cat">{{ cat.label }}</h3>
-            <ul class="ol-judges__list">
-              {% for person in people %}
-                <li>
-                  <img src="{{ person.photo }}" alt="" width="480" height="480" loading="lazy">
-                  {% if person.name %}<p class="ol-judges__name">{{ person.name }}</p>{% endif %}
-                  {% if person.role %}<p class="ol-judges__role">{{ person.role }}</p>{% endif %}
-                </li>
-              {% endfor %}
-            </ul>
-          </div>
-        {% endif %}
+        {% set letter = "ABC"[loop.index0] %}
+        {% for person in opencity.judges[cat.id] %}
+          <li class="ol-jury__card ol-fan__item--{{ cat.id }}">
+            <button class="ol-jury__tab" type="button" aria-expanded="false" aria-controls="judge-{{ cat.id }}-{{ loop.index }}">
+              <span class="ol-jury__num" aria-hidden="true"></span>
+              <img class="ol-jury__face" src="{{ person.photo }}" alt="" width="480" height="480" loading="lazy">
+              <span class="ol-fan__tag"><span class="script" aria-hidden="true">{{ letter }}</span> {{ cat.label }}</span>
+              <span class="ol-jury__name">{{ person.name }}</span>
+            </button>
+          </li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
+    <div class="ol-jury__bios">
+      {% for cat in opencity.categories %}
+        {% set letter = "ABC"[loop.index0] %}
+        {% for person in opencity.judges[cat.id] %}
+          <article class="ol-jury__bio ol-fan__item--{{ cat.id }}" id="judge-{{ cat.id }}-{{ loop.index }}">
+            <div class="ol-jury__who">
+              <p class="ol-fan__tag"><span class="script" aria-hidden="true">{{ letter }}</span> {{ cat.label }}</p>
+              <h3>{{ person.name }}</h3>
+              <p class="ol-jury__role">{{ person.role }}</p>
+            </div>
+            <div class="ol-jury__words">
+              {% for para in person.bio %}<p>{{ para }}</p>{% endfor %}
+            </div>
+          </article>
+        {% endfor %}
       {% endfor %}
     </div>
   </div>

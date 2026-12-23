@@ -37,20 +37,84 @@
   "registerUrl": "/open-city/register/",
   "opensShort": "Registration opens 27 Nov",
   "judges": {
-    "_note": "Judges on /open-city/, grouped by category id; a category with no judges is not shown. Photos are 480px squares in assets/images/open-city/judges/. The role shows under the name once filled in.",
+    "_note": "Judges on /open-city/, grouped by category id; a category with no judges is not shown. Photos are 480px squares in assets/images/open-city/judges/. Tapping a card shows that judge's role and bio underneath.",
     "architecture": [
-      { "name": "Raymond Mah", "role": "", "photo": "/assets/images/open-city/judges/raymond-mah.jpg" },
-      { "name": "Ariel Lopez", "role": "", "photo": "/assets/images/open-city/judges/ariel-lopez.jpg" },
-      { "name": "Dr Kirsten Day", "role": "", "photo": "/assets/images/open-city/judges/kirsten-day.jpg" },
-      { "name": "Fernando Torres", "role": "", "photo": "/assets/images/open-city/judges/fernando-torres.jpg" }
+      {
+        "name": "Dr Kirsten Day",
+        "role": "Senior Lecturer, The University of Melbourne · Principal Architect, Norman Day + Associates",
+        "photo": "/assets/images/open-city/judges/kirsten-day.jpg",
+        "bio": [
+          "Dr Kirsten Day (ARBV, FRAIA) is a Senior Lecturer in Architecture at the University of Melbourne and Principal Architect at Norman Day + Associates. Her research focuses on architectural practice, inclusive design, pedagogy, and the long-term stewardship of born-digital records.",
+          "She is a Chief Investigator on two ARC-funded projects addressing digital preservation and archival obsolescence in architecture, engineering, and construction. Day co-directs Design > Disability > Now, embedding disability-led approaches in design education and practice. She is a co-author of The Organizer’s Guide to Architecture Education (Routledge, 2024) and has published on professional practice, architectural education, accessibility, digital heritage, and architectural history."
+        ]
+      },
+      {
+        "name": "Fernando Torres",
+        "role": "Senior Associate, Gray Puksand",
+        "photo": "/assets/images/open-city/judges/fernando-torres.jpg",
+        "bio": [
+          "Fernando Torres is a Senior Associate architect with over 25 years of industry experience, educated in Portugal and Australia. He holds a master’s degree in architecture from the University of Oporto and is a registered architect in Portugal. His expertise spans education, commercial, residential, hospitality and healthcare architecture, with a strong emphasis on thoughtful, brief-responsive design and collaborative project delivery.",
+          "His portfolio demonstrates particular depth in education architecture, encompassing new campuses, learning environments, STEAM buildings, performing arts facilities, sports facilities and specialist teaching kitchens. His broader experience includes multi-storey commercial developments, multi-residential buildings, hotels, hospitals and aged-care facilities. Fernando works closely with clients, stakeholders, and technical advisors to develop architectural solutions that reflect client aspirations and contribute meaningfully to communities."
+        ]
+      },
+      {
+        "name": "Ariel Lopez",
+        "role": "Principal, Billard Leece Partnership (BLP)",
+        "photo": "/assets/images/open-city/judges/ariel-lopez.jpg",
+        "bio": [
+          "Ariel has a varied international portfolio of experience refined over 33 years across all typologies including health, learning environments and mixed-use projects. Leading with a strong urban design focus, Ariel has managed new and adaptive reuse projects in live environments, bringing a people-first led approach to his work. Being mindful of the buildings’ surroundings and context, Ariel enhances a sense of identity, functionality and amenity.",
+          "With an innate ability to navigate complex problems and client relationships with ease, Ariel incorporates research and new ways of living, learning and working into his architecture, always placing people and the environment at the fore to maximise positive social impact. His skills lie in leading teams through the various design stages and in reconciling creative aspirations with commercial imperatives to deliver outcomes that exceed expectations.",
+          "Ariel is dedicated to sharing his expertise and knowledge through design forums and reviews as both a Principal in the business, and as an expert among peers and client partners. He has held tutoring roles at the University of Buenos Aires and is an active member of the education industry group."
+        ]
+      },
+      {
+        "name": "Raymond Mah",
+        "role": "Partner, DKO",
+        "photo": "/assets/images/open-city/judges/raymond-mah.jpg",
+        "bio": [
+          "Raymond is a Partner at DKO, where he has worked since 2006. His experience spans projects across Australia, New Zealand, China and Malaysia. He works with clients and teams across DKO’s studios, drawing on his understanding of planning processes and residential markets. Fluent in three languages, he supports DKO’s work across Asia."
+        ]
+      }
     ],
     "uiux": [
-      { "name": "Ruth Reed", "role": "", "photo": "/assets/images/open-city/judges/ruth-reed.jpg" },
-      { "name": "Dr Arzoo Atiq", "role": "", "photo": "/assets/images/open-city/judges/arzoo-atiq.jpg" }
+      {
+        "name": "Dr Arzoo Atiq",
+        "role": "Lecturer, School of Computing and Information Systems, The University of Melbourne",
+        "photo": "/assets/images/open-city/judges/arzoo-atiq.jpg",
+        "bio": [
+          "Dr Arzoo Atiq is a lecturer in Computing and Information Systems at the University of Melbourne, where she coordinates the User Experience Design Project. She guides students through user research, prototyping and testing with industry partners.",
+          "Her research explores how technology can improve the way people use services in healthcare, telecommunications and education. Arzoo has also judged CISSA’s Design Blitz, bringing experience in evaluating student prototypes grounded in real user needs."
+        ]
+      },
+      {
+        "name": "Ruth Reed",
+        "role": "Digital Product Designer, MECCA Brands",
+        "photo": "/assets/images/open-city/judges/ruth-reed.jpg",
+        "bio": [
+          "Ruth Reed is a Digital Product Designer at MECCA Brands, where she has spent more than a decade working across customer care, e-commerce, UX and product design. She previously joined the Design Students Society’s UX/UI & Graphic Design Insights Night as a panellist.",
+          "As an OPEN CITY judge, Ruth brings a customer-focused perspective to assessing how well each proposal addresses an accessibility barrier and how easily people could use it in everyday life."
+        ]
+      }
     ],
     "graphic": [
-      { "name": "Jordan Rowe", "role": "", "photo": "/assets/images/open-city/judges/jordan-rowe.jpg" },
-      { "name": "Joshua McGregor", "role": "", "photo": "/assets/images/open-city/judges/joshua-mcgregor.jpg" }
+      {
+        "name": "Joshua McGregor",
+        "role": "Creative Director, FutureBrand Australia",
+        "photo": "/assets/images/open-city/judges/joshua-mcgregor.jpg",
+        "bio": [
+          "Joshua McGregor is the Creative Director at FutureBrand Australia in Melbourne, bringing extensive experience across corporate identity, typography, art direction, and brand transformation. Before joining FutureBrand in 2013, he worked with leading international and local brand consultancies including Lambie-Nairn, Heavenly, Lippincott, and Interbrand.",
+          "Passionate about nurturing emerging creative talent, Josh has championed FutureBrand Australia’s regional and rural student internship program and mentors developing designers. As a DES27 OPEN CITY judge, he brings sharp strategic insight and a deep appreciation for craft to evaluate how students harness graphic design and brand thinking to create more inclusive visual communication."
+        ]
+      },
+      {
+        "name": "Jordan Rowe",
+        "role": "Independent Creative · Convenor of Branded Environments, Swinburne University",
+        "photo": "/assets/images/open-city/judges/jordan-rowe.jpg",
+        "bio": [
+          "Jordan Rowe is a Melbourne-based independent multidisciplinary creative with over 15 years of experience working at the intersection of graphic design, architecture, and the built environment. Specialising in spatial branding, environmental graphic design, wayfinding, and signage, his award-winning portfolio includes notable cultural and civic precincts such as Collingwood Yards, Abbotsford Convent, Balam Balam Place, and Seaworks.",
+          "Alongside his studio practice, Jordan contributes to design education as the Convenor of Branded Environments at Swinburne University’s School of Design. His expertise in how graphics guide people through physical spaces makes him an ideal judge for OPEN CITY’s Graphic Design category."
+        ]
+      }
     ]
   },
   "mentors": {
