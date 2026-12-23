@@ -722,7 +722,7 @@
 }
 
 /* ---------- Mentors ----------
-   Eight tall photo panels side by side. One is open at a time, showing the
+   Seven tall photo panels side by side. One is open at a time, showing the
    bio; the rest are slivers with the name running up them. The row's height
    comes from the window, so the section fits on one screen. */
 
@@ -736,7 +736,7 @@
 .ol-mentors.is-scrolly {
   --header: clamp(3.25rem, 4.6vw, 4.25rem);
   --turn: 30vh;                       /* scrolling needed per mentor */
-  height: calc(100vh - var(--header) + 7 * var(--turn));
+  height: calc(100vh - var(--header) + 6 * var(--turn));   /* one turn fewer than there are mentors */
   padding-block: 0;
 }
 

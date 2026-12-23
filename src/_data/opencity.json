@@ -193,16 +193,6 @@
           "As an OPEN CITY mentor, Karen Ann brings a perspective shaped by working across print, digital and interactive media, encouraging entrants to explore how the format they choose shapes who can engage with their work."
         ],
         "photo": "/assets/images/open-city/mentors/karen-ann-donnachie.jpg"
-      },
-      {
-        "name": "Josh McGregor",
-        "role": "Creative Director, FutureBrand",
-        "bio": [
-          "Josh McGregor is Creative Director at FutureBrand in Melbourne, with more than two decades of experience in design and branding.",
-          "He began his career at Interbrand and went on to work with Lippincott, Heavenly and Lambie-Nairn in London.",
-          "As an OPEN CITY mentor, Josh brings a brand designer’s eye to the Graphic Design category, helping entrants clarify what they want to say, who they want to reach and how to carry one strong idea across a campaign, visual identity or wayfinding system."
-        ],
-        "photo": "/assets/images/open-city/mentors/josh-mcgregor.jpg"
       }
     ]
   },
@@ -300,7 +290,7 @@
     "prizes": {
       "big": "$3,500",
       "script": "in cash prizes",
-      "lead": "First, second and third place in every category, decided by a panel of four judges at the final exhibition.",
+      "lead": "First, second and third place in every category, decided by a panel of judges at the final exhibition.",
       "table": [
         {
           "category": "Architecture",
