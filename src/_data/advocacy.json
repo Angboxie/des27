@@ -1,0 +1,47 @@
+{
+  "_note": "Everything on /advocacy/ comes from this file. To update the page, edit this file on GitHub (pencil icon, then Commit changes) and the site rebuilds in about a minute. Dates are written YYYY-MM-DD.",
+  "intro": "The Design Students Society advocates for better access to the tools and resources design students need. See what we’re working on, track our progress, and share your experience to help shape what we take to the University.",
+  "surveys": {
+    "_note": "One entry per survey, newest first. url: the public respondent link; leave it empty until Advocacy supplies it and the button is not shown. closes: leave empty until Kaitlyn confirms the date. To close a survey set open to false: the button becomes 'Survey closed' and the findings (approved summaries only, a list of paragraphs) stay visible. button: the button text.",
+    "items": [
+      {
+        "id": "cost-check",
+        "title": "DES Cost Check",
+        "for": "Your responses will inform the case DES takes to the faculty for a $50-per-semester Design Production Credit to help with printing costs.",
+        "who": "Bachelor of Design and MSD students",
+        "closes": "",
+        "open": true,
+        "url": "",
+        "button": "Take the Cost Check survey",
+        "findings": []
+      }
+    ]
+  },
+  "campaigns": {
+    "_note": "One entry per campaign. label is the tag on the card (keep 'Proposal' until the University approves something). status: a few words. updated: the date this card last changed. nextStep: the next confirmed step; leave empty to hide it. updates: dated progress notes, newest first, each { \"date\": \"YYYY-MM-DD\", \"text\": \"...\" }; the newest shows as the recent update and older ones list underneath. survey: the id of a survey above to link to, or empty.",
+    "items": [
+      {
+        "id": "adobe-access",
+        "label": "Proposal",
+        "title": "Adobe access for coursework",
+        "summary": "DES is advocating for a targeted, University-funded Semester 1 2027 pilot for students whose coursework needs Adobe.",
+        "status": "Work underway",
+        "updated": "2026-12-25",
+        "nextStep": "",
+        "updates": [],
+        "survey": ""
+      },
+      {
+        "id": "production-credit",
+        "label": "Proposal",
+        "title": "$50 Design Production Credit",
+        "summary": "DES is proposing a $50-per-semester credit to help with printing costs. Responses to the DES Cost Check survey will inform the case we take to the faculty.",
+        "status": "Gathering student responses",
+        "updated": "2026-12-25",
+        "nextStep": "",
+        "updates": [],
+        "survey": "cost-check"
+      }
+    ]
+  }
+}

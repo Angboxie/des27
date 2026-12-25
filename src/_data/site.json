@@ -58,6 +58,10 @@
       "url": "/merchandise/"
     },
     {
+      "label": "Advocacy",
+      "url": "/advocacy/"
+    },
+    {
       "label": "About & Join",
       "url": "/about/"
     }
@@ -87,6 +91,11 @@
       "label": "Merch",
       "url": "/merchandise/",
       "icon": "bag"
+    },
+    {
+      "label": "Advocacy",
+      "url": "/advocacy/",
+      "icon": "megaphone"
     },
     {
       "label": "About",

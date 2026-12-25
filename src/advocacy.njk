@@ -1,0 +1,168 @@
+---
+layout: layouts/base.njk
+title: Advocacy
+permalink: /advocacy/
+theme: des27
+styles:
+  - /assets/css/events.css
+  - /assets/css/learn.css
+  - /assets/css/advocacy.css
+scripts:
+  - /assets/js/events.js
+---
+{# Advocacy, laid out like the Events page: the hero, a blue band with the open
+   survey as the main thing on it (where Events has its featured event), then
+   the campaigns DES is working on.
+   All wording, links, dates and updates live in _data/advocacy.json. #}
+{% set arrow = '<svg class="ev-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg>' %}
+{% set surveys = advocacy.surveys.items %}
+{% set campaigns = advocacy.campaigns.items %}
+{% set anyOpen = false %}
+{% for survey in surveys %}{% if survey.open %}{% set anyOpen = true %}{% endif %}{% endfor %}
+
+{# ---------- Hero ---------- #}
+{% set heroScript = "Advocacy" %}
+{% set heroTags = ["Campaigns", "surveys", "&amp; progress"] %}
+{% set heroIntro = ["See what DES", "is working on", "for design students."] %}
+{% set heroLinks = [{ label: "Have your say", url: "#have-your-say", main: true }, { label: "Our campaigns", url: "#campaigns" }] %}
+{% include "partials/des27-hero.njk" %}
+
+{# ---------- Have your say: the survey band ---------- #}
+<section class="ed-band av-say" id="have-your-say" data-cursor="light" aria-labelledby="say-title">
+  <div class="ev-featured__glow" aria-hidden="true"></div>
+  <svg class="ev-featured__curve draw-line" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path pathLength="1" d="M400 20 C 250 40, 150 120, 120 260 C 105 330, 70 380, 10 420" />
+  </svg>
+
+  <div class="des-container av-say__inner">
+    <div class="av-say__text">
+      <h2 id="say-title" class="ev-heading reveal">
+        <span class="ev-heading__big">Have</span>
+        <span class="ev-heading__script script">your say</span>
+      </h2>
+      <p class="av-say__lead reveal" style="--delay: 120ms">{{ advocacy.intro }}</p>
+      {% if not anyOpen %}<p class="av-say__none reveal" style="--delay: 200ms">No surveys are open right now.</p>{% endif %}
+      {# the home page hand, pointing at the survey button #}
+      {% if anyOpen %}<img class="av-say__hand" src="/assets/images/home/hand-point.png" alt="" width="599" height="278" loading="lazy">{% endif %}
+    </div>
+
+    {% if surveys.length %}
+      <div class="av-say__forms">
+      <svg class="av-say__star" viewBox="-200 -200 400 400" aria-hidden="true">
+        <polygon points="-58,-179 5,-50 75,-130 40,-29 188,-40 49,10 115,80 26,43 23,163 -10,49 -96,154 -42,27 -188,26 -49,-12 -105,-73 -30,-40" />
+      </svg>
+      <ul class="av-sheets">
+        {% for survey in surveys %}
+          <li class="av-sheet{% if not survey.open %} av-sheet--closed{% endif %} reveal" id="survey-{{ survey.id }}" style="--delay: {{ 160 + loop.index0 * 90 }}ms">
+            <div class="av-sheet__top">
+              <p class="av-sticker">{% if survey.open %}Open survey{% else %}Survey closed{% endif %}</p>
+              {% if survey.closes %}
+                <p class="av-sheet__date">
+                  <span class="av-sheet__dateLabel">{% if survey.open %}Closes{% else %}Closed{% endif %}</span>
+                  <time datetime="{{ survey.closes }}"><span class="av-sheet__month">{{ survey.closes | datePart("month") }}</span> <span class="script av-sheet__day">{{ survey.closes | datePart("day") }}</span></time>
+                </p>
+              {% endif %}
+            </div>
+
+            <h3 class="av-sheet__title">{{ survey.title }}</h3>
+
+            <dl class="av-facts">
+              <div><dt>What it&rsquo;s for</dt><dd>{{ survey.for }}</dd></div>
+              <div><dt>Who can respond</dt><dd>{{ survey.who }}</dd></div>
+            </dl>
+
+            {% if survey.findings and survey.findings.length %}
+              <div class="av-findings">
+                <h4>What we found</h4>
+                {% for para in survey.findings %}<p>{{ para }}</p>{% endfor %}
+              </div>
+            {% endif %}
+
+            {% if not survey.open %}
+              <p class="av-sheet__btn av-sheet__btn--closed">Survey closed</p>
+            {% elif survey.url %}
+              <a class="av-sheet__btn" data-magnetic href="{{ survey.url }}" target="_blank" rel="noopener">{{ survey.button or "Take the survey" }} {{ arrow | safe }}</a>
+            {% else %}
+              {# open, but Advocacy has not supplied the link yet #}
+              <p class="av-sheet__btn av-sheet__btn--soon" aria-disabled="true">{{ survey.button or "Take the survey" }} <span>Link coming soon</span></p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{# ---------- Tape: what is on this page, running across the join ---------- #}
+<div class="av-tape" aria-hidden="true">
+  <div class="av-tape__strip">
+    {% for copy in [1, 2, 3, 4] %}
+      <ul class="av-tape__track">
+        <li>Have your say</li>
+        {% for survey in surveys %}{% if survey.open %}<li>{{ survey.title }}</li>{% endif %}{% endfor %}
+        {% for campaign in campaigns %}<li>{{ campaign.title }}</li>{% endfor %}
+      </ul>
+    {% endfor %}
+  </div>
+</div>
+
+{# ---------- Campaigns ---------- #}
+<section class="ev-upcoming av-work" id="campaigns" aria-labelledby="campaigns-title">
+  <svg class="ev-upcoming__line draw-line" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path pathLength="1" d="M1180 -10 C 1150 90, 1040 150, 900 170 C 700 200, 600 160, 530 300 C 480 420, 500 610, 400 730 C 320 810, 150 860, -20 880" />
+  </svg>
+  <svg class="ev-upcoming__swoosh" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path pathLength="1" d="M-40 260 C 200 160, 380 180, 520 250" />
+    <path pathLength="1" d="M-40 980 C 240 820, 420 780, 620 820" />
+  </svg>
+
+  <div class="des-container av-work__inner">
+    <div class="av-work__intro">
+      <h2 id="campaigns-title" class="ev-heading reveal">
+        <span class="ev-heading__big">What we&rsquo;re</span>
+        <span class="ev-heading__script script">working on</span>
+      </h2>
+      <p class="ev-upcoming__text reveal" style="--delay: 150ms">These are proposals: <br>what DES is asking for, <br>not what the University <br>has approved.</p>
+    </div>
+
+    <ol class="av-campaigns">
+      {% for campaign in campaigns %}
+        <li class="av-campaign reveal" id="{{ campaign.id }}" style="--delay: {{ loop.index0 * 110 }}ms">
+          <div class="av-campaign__head">
+            <span class="av-campaign__num script" aria-hidden="true">{{ "0" + loop.index }}</span>
+            <p class="av-sticker av-sticker--lime">{{ campaign.label }}</p>
+          </div>
+          <div class="av-campaign__body">
+            <h3 class="av-campaign__title">{{ campaign.title }}</h3>
+            <p class="av-campaign__summary">{{ campaign.summary }}</p>
+
+            <dl class="av-meta">
+              <div><dt>Status</dt><dd>{{ campaign.status }}</dd></div>
+              {% if campaign.nextStep %}<div><dt>Next step</dt><dd>{{ campaign.nextStep }}</dd></div>{% endif %}
+              <div><dt>Last updated</dt><dd>{{ campaign.updated | readableDate }}</dd></div>
+            </dl>
+
+            {% if campaign.updates and campaign.updates.length %}
+              <div class="av-updates">
+                <h4>Recent update</h4>
+                <ol>
+                  {% for update in campaign.updates %}
+                    <li><time datetime="{{ update.date }}">{{ update.date | readableDate }}</time><p>{{ update.text }}</p></li>
+                  {% endfor %}
+                </ol>
+              </div>
+            {% endif %}
+
+            {% if campaign.survey %}
+              {% set linked = surveys | byId(campaign.survey) %}
+              {% if linked and linked.open %}
+                <a class="des-btn av-campaign__link" data-magnetic href="#survey-{{ linked.id }}">{{ linked.button or "Take the survey" }} {{ arrow | safe }}</a>
+              {% endif %}
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>

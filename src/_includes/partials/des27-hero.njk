@@ -1,7 +1,8 @@
 {#
   Big "DES CLUB <script word>" hero from the DES27 design.
   Set before including: heroScript ("Events"), heroTags (list), heroIntro (list of lines)
-  Optional: heroBig (defaults to "DES CLUB"), heroLinks (list of { label, url })
+  Optional: heroBig (defaults to "DES CLUB"), heroLinks (list of { label, url, main })
+  The main call to action gets main: true and is the lime button.
 #}
 {% set heroBig = heroBig or "DES CLUB" %}
 <section class="ev-hero{% if heroLinks %} ev-hero--tall{% endif %}" aria-labelledby="hero-title">
@@ -28,7 +29,7 @@
     {% if heroLinks %}
       <div class="ev-hero__links reveal" style="--delay: 900ms">
         {% for link in heroLinks %}
-          <a class="des-btn" data-magnetic href="{{ link.url }}">
+          <a class="des-btn{% if link.main %} des-btn--lime{% endif %}" data-magnetic href="{{ link.url }}">
             {{ link.label }}
             <svg class="ev-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg>
           </a>

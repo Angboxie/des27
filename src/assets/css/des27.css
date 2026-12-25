@@ -264,8 +264,10 @@
   }
 
   .des-dock ul {
+    /* one equal column per link, however many site.des27Dock has */
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     margin: 0;
     padding: 0.3rem;
     list-style: none;
@@ -596,6 +598,22 @@
 .des-btn:hover .ev-arrow,
 .des-btn:focus-visible .ev-arrow {
   transform: translate(3px, -3px);
+}
+
+/* the main call to action on a page: lime, as on the home page */
+.des-btn--lime {
+  color: var(--des-ink);
+  background: var(--des-lime);
+  border-color: var(--des-ink);
+}
+
+.des-btn--lime::before {
+  background: var(--des-white);
+}
+
+.des-btn--lime:hover,
+.des-btn--lime:focus-visible {
+  color: var(--des-ink);
 }
 
 
